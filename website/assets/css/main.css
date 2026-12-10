@@ -25,7 +25,9 @@
   --maxw:1280px;
   --ease:cubic-bezier(.22,.61,.36,1);
   --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --disp:"Sora","Inter",system-ui,sans-serif;
+  /* Label face. Named --mono for history; option D made it Archivo. */
+  --mono:"Archivo","Inter",system-ui,sans-serif;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -108,7 +110,8 @@ button{font:inherit;color:inherit}
 .sec-kicker-copper{color:var(--copper)}
 .sec-kicker-copper::before{background:var(--copper)}
 
-h1,h2,h3,h4{color:var(--head)}
+h1,h2,h3,h4{color:var(--head);font-family:var(--disp)}
+.page-title,.wordmark{font-family:var(--disp)}
 h2{font-size:clamp(1.8rem,4.4vw,3rem);font-weight:760;letter-spacing:-.025em;line-height:1.08;margin:0 0 16px}
 h3{font-size:1.18rem;font-weight:680;margin:0 0 8px;letter-spacing:-.01em}
 .page-title{font-size:clamp(2.1rem,5.4vw,3.4rem);font-weight:780;letter-spacing:-.03em;line-height:1.05;margin:0 0 16px}
