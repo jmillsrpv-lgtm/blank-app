@@ -448,6 +448,19 @@
     });
   }
 
+  /* Inline links that jump the reader to another product tab. */
+  function initTabJump() {
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-goto-tab]') : null;
+      if (!b) return;
+      var tab = document.getElementById(b.getAttribute('data-goto-tab'));
+      if (!tab) return;
+      tab.click();
+      tab.focus();
+      tab.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    });
+  }
+
   function boot() {
     initOpening();
     initHeader();
@@ -459,6 +472,7 @@
     initDeadline();
     initClips();
     initNav();
+    initTabJump();
     document.documentElement.classList.add('js-ready');
   }
 
