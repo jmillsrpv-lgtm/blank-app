@@ -52,7 +52,13 @@ module.exports = async (req, res) => {
     .filter(([, v]) => v);
 
   const key = process.env.RESEND_API_KEY;
-  if (!key) return res.status(503).json({ ok: false, error: 'not_configured' });
+  if (!key) {
+    // No sender configured yet. Record it in the function log so the submission
+    // is recoverable from Vercel runtime logs, then let the browser fall back
+    // to the pre-filled mail client.
+    console.warn('lead_unsent', JSON.stringify({ kind, rows }));
+    return res.status(503).json({ ok: false, error: 'not_configured' });
+  }
 
   const subject = kind === 'investor'
     ? `Investor enquiry — ${name}`
@@ -73,11 +79,13 @@ module.exports = async (req, res) => {
     if (!r.ok) {
       const detail = await r.text().catch(() => '');
       console.error('resend_failed', r.status, detail.slice(0, 300));
+      console.warn('lead_unsent', JSON.stringify({ kind, rows }));
       return res.status(502).json({ ok: false, error: 'delivery_failed' });
     }
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error('resend_error', err && err.message);
+    console.warn('lead_unsent', JSON.stringify({ kind, rows }));
     return res.status(502).json({ ok: false, error: 'delivery_failed' });
   }
 };
