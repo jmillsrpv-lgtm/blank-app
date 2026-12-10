@@ -17,56 +17,105 @@
 
     var video  = stage.querySelector('video');
     var frames = Array.prototype.slice.call(stage.querySelectorAll('.seqframe'));
-    var replay = document.querySelector('[data-replay]');
-    var timer  = null;
-    var idx    = 0;
-    var usingFrames = false;
+    var playBtn = document.querySelector('[data-play]');
+    var timer = null, idx = 0, usingFrames = false;
 
     function showFrame(i) {
       frames.forEach(function (f, n) { f.classList.toggle('on', n === i); });
     }
     function stopFrames() { if (timer) { clearInterval(timer); timer = null; } }
 
+    /* Only ever used if the video genuinely cannot play. */
     function runFrames() {
-      if (!frames.length) return;
+      if (usingFrames || !frames.length) return;
       usingFrames = true;
       if (video) video.style.display = 'none';
+      if (playBtn) playBtn.hidden = true;
       stopFrames();
       if (reduced) { showFrame(frames.length - 1); return; }
-      idx = 0;
-      showFrame(0);
+      idx = 0; showFrame(0);
       timer = setInterval(function () {
         idx += 1;
-        if (idx >= frames.length) { stopFrames(); showFrame(frames.length - 1); return; }
+        if (idx >= frames.length) { idx = 0; }
         showFrame(idx);
       }, 1100);
     }
 
-    function restart() {
-      if (usingFrames || !video) { runFrames(); return; }
-      try { video.currentTime = 0; video.play(); } catch (e) { runFrames(); }
+    function offerPlay() {
+      if (!playBtn || usingFrames) return;
+      playBtn.hidden = false;
     }
 
-    if (video) {
-      video.addEventListener('error', runFrames, { once: true });
-      video.addEventListener('stalled', runFrames, { once: true });
-      if (reduced) {
-        /* Reduced motion: hold the resolved poster frame, no autoplay. */
-        video.removeAttribute('autoplay');
-        video.removeAttribute('loop');
-        try { video.pause(); } catch (e) {}
-      } else {
-        var p = video.play();
-        if (p && typeof p.catch === 'function') p.catch(runFrames);
+    function tryPlay() {
+      if (!video) return;
+      var p;
+      try { p = video.play(); } catch (e) { offerPlay(); return; }
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          if (playBtn) playBtn.hidden = true;
+        })['catch'](function () {
+          /* Autoplay refused (Low Power Mode, data saver, policy).
+             The poster still shows — offer a one-tap start rather than
+             silently falling back to a slideshow. */
+          offerPlay();
+        });
       }
-      setTimeout(function () {
-        if (!usingFrames && video.readyState === 0) runFrames();
-      }, 1800);
-    } else {
-      runFrames();
     }
 
-    if (replay) replay.addEventListener('click', restart);
+    if (!video) { runFrames(); return; }
+
+    /* Fall back only on a real failure, never on a slow connection:
+       the poster covers the wait. */
+    video.addEventListener('error', runFrames);
+    stage.querySelectorAll('source').forEach(function (src) {
+      src.addEventListener('error', runFrames);
+    });
+
+    if (reduced) {
+      /* Respect the setting: do not start motion unasked, but never leave
+         it as a dead end — one tap plays it. */
+      video.removeAttribute('autoplay');
+      video.autoplay = false;
+      try { video.pause(); } catch (e) {}
+      offerPlay();
+    } else {
+      tryPlay();
+      /* Safari sometimes resolves play() but stays paused until the tab
+         is interacted with or becomes visible. */
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && video.paused && !usingFrames && !reduced) tryPlay();
+      });
+    }
+
+    if (playBtn) {
+      playBtn.addEventListener('click', function () {
+        playBtn.hidden = true;
+        video.loop = true;
+        try { video.currentTime = 0; } catch (e) {}
+        var p = video.play();
+        if (p && typeof p.catch === 'function') p['catch'](function () { runFrames(); });
+      });
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     Header is transparent over the opening video, solid once scrolled.
+     --------------------------------------------------------------- */
+  function initHeader() {
+    var hdr = document.querySelector('.site-header');
+    var hero = document.querySelector('.hero');
+    if (!hdr || !hero) return;
+    var ticking = false;
+    function update() {
+      ticking = false;
+      hdr.classList.toggle('stuck', window.scrollY > 40);
+    }
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }, { passive: true });
+    update();
   }
 
   /* ---------------------------------------------------------------
@@ -346,6 +395,7 @@
 
   function boot() {
     initOpening();
+    initHeader();
     initNavigator();
     initReveal();
     initPointer();

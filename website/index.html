@@ -78,10 +78,25 @@
 <main id="main">
 
   <!-- ===================== OPENING SEQUENCE ===================== -->
-  <section class="opening" aria-labelledby="opening-title">
-    <div class="lamp" aria-hidden="true"></div>
-    <div class="wrap open-grid">
-      <div class="open-copy">
+  <section class="hero" aria-labelledby="opening-title">
+    <div class="hero-media" data-cinema aria-hidden="true">
+      <video class="hero-video" playsinline muted autoplay loop preload="auto"
+             poster="/assets/media/poster.jpg">
+        <source src="/assets/media/firefly-master.mp4" type="video/mp4">
+      </video>
+        <img class="seqframe" src="/assets/media/seq-01.webp" alt="" decoding="async">
+        <img class="seqframe" src="/assets/media/seq-02.webp" alt="" decoding="async">
+        <img class="seqframe" src="/assets/media/seq-03.webp" alt="" decoding="async">
+        <img class="seqframe" src="/assets/media/seq-04.webp" alt="" decoding="async">
+        <img class="seqframe" src="/assets/media/seq-05.webp" alt="" decoding="async">
+        <img class="seqframe" src="/assets/media/seq-06.webp" alt="" decoding="async">
+        <img class="seqframe" src="/assets/media/seq-07.webp" alt="" decoding="async">
+        <img class="seqframe" src="/assets/media/seq-08.webp" alt="" decoding="async">
+    </div>
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
         <p class="eyebrow">The business operating system</p>
         <h1 class="wordmark" id="opening-title" aria-label="Zero Point OS">ZER<span aria-hidden="true">&#216;</span> POINT <span aria-hidden="true">&#216;</span>S</h1>
         <p class="tagline">The start of something greater.</p>
@@ -91,32 +106,13 @@
           <a class="btn btn-primary" href="#early-access">Request early access</a>
           <a class="btn btn-ghost" href="#navigator">Explore the system</a>
         </div>
-        <p class="scroll-hint">Scroll to enter</p>
-      </div>
-
-      <div class="cinema-slot">
-        <div class="cinema" data-cinema>
-          <video playsinline muted autoplay loop preload="metadata"
-                 poster="/assets/media/poster.jpg"
-                 aria-label="Opening sequence: a holographic hound resolves into a precision compass">
-            <source src="/assets/media/firefly-master.mp4" type="video/mp4">
-          </video>
-          <img class="seqframe" src="/assets/media/seq-01.webp" alt="" aria-hidden="true" decoding="async">
-          <img class="seqframe" src="/assets/media/seq-02.webp" alt="" aria-hidden="true" decoding="async">
-          <img class="seqframe" src="/assets/media/seq-03.webp" alt="" aria-hidden="true" decoding="async">
-          <img class="seqframe" src="/assets/media/seq-04.webp" alt="" aria-hidden="true" decoding="async">
-          <img class="seqframe" src="/assets/media/seq-05.webp" alt="" aria-hidden="true" decoding="async">
-          <img class="seqframe" src="/assets/media/seq-06.webp" alt="" aria-hidden="true" decoding="async">
-          <img class="seqframe" src="/assets/media/seq-07.webp" alt="" aria-hidden="true" decoding="async">
-          <img class="seqframe" src="/assets/media/seq-08.webp" alt="The compass with the hound emblem at its centre" decoding="async">
-          <div class="cine-controls">
-            <button type="button" class="cine-btn" data-replay>Replay</button>
-            <a class="cine-btn" href="#navigator">Skip</a>
-          </div>
-        </div>
-        <p class="cine-cap">Opening sequence &middot; muted &middot; plays inline</p>
       </div>
     </div>
+
+    <button type="button" class="hero-play" data-play hidden>
+      <span aria-hidden="true">&#9654;</span> Play the opening
+    </button>
+    <a class="hero-scroll" href="#navigator"><span>Scroll</span></a>
   </section>
 
   <!-- ===================== POSITIONING ===================== -->

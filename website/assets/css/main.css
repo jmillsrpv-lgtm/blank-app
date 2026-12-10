@@ -220,44 +220,80 @@ section{padding:86px 0;position:relative}
 @media (max-width:999px){.sec-head{margin-bottom:8px}}
 
 /* ============================================================
-   OPENING SEQUENCE — inline, not a blocking splash
+   OPENING SEQUENCE — full-bleed, you are inside the video
    ============================================================ */
-.opening{min-height:calc(100svh - 64px);display:grid;align-items:center;padding:52px 0 72px;overflow:hidden}
-.open-grid{display:grid;gap:30px;align-items:center}
-@media (min-width:1000px){
-  .open-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:40px}
-  .open-copy{grid-column:1 / span 7}
-  .cinema-slot{grid-column:9 / span 4;margin-top:56px}
+.hero{
+  position:relative;min-height:100svh;
+  display:flex;align-items:center;
+  overflow:hidden;isolation:isolate;
+  margin-top:-64px;padding-top:64px;      /* run the video up behind the header */
 }
-.open-copy{max-width:660px}
-.open-sub{color:var(--muted);font-size:1.03rem;margin:20px 0 0;max-width:48ch}
+.hero-media{position:absolute;inset:0;z-index:-2;background:#02060c}
+.hero-media video,.hero-media .seqframe{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:50% 50%;
+}
+/* The source is vertical. On a landscape screen a centred crop lands on the
+   hound's chest; biasing upward keeps its head and the compass both framed. */
+@media (min-aspect-ratio:1/1){
+  .hero-media video,.hero-media .seqframe{object-position:50% 34%}
+}
+.hero-media .seqframe{opacity:0;transition:opacity .5s var(--ease)}
+.hero-media .seqframe.on{opacity:1}
 
-.cinema{
-  position:relative;width:min(230px,52vw);margin-inline:auto;
-  aspect-ratio:720/1280;border-radius:var(--radius-lg);overflow:hidden;background:#02060c;
-  box-shadow:0 0 0 1px rgba(79,210,255,.22),0 0 80px rgba(29,127,168,.4),0 44px 120px rgba(0,0,0,.76);
+/* legibility scrim: heavy behind the copy, clearing toward the compass,
+   then fading into the page so the section has no seam */
+.hero-scrim{
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(97deg,rgba(3,7,14,.95) 0%,rgba(3,7,14,.88) 26%,rgba(3,7,14,.46) 54%,rgba(3,7,14,.28) 74%,rgba(3,7,14,.55) 100%),
+    linear-gradient(to bottom,rgba(3,7,14,.72) 0%,rgba(3,7,14,.1) 22%,rgba(3,7,14,0) 48%,rgba(3,7,14,.82) 88%,var(--void) 100%);
 }
-@media (min-width:1000px){.cinema{width:100%}}
-.cinema video,.cinema img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cinema .seqframe{opacity:0;transition:opacity .55s var(--ease)}
-.cinema .seqframe.on{opacity:1}
-.cinema::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(72% 60% at 50% 45%,transparent 46%,rgba(2,6,12,.56) 100%);
+.hero-inner{width:100%;position:relative;z-index:1}
+.hero-copy{max-width:640px;padding:40px 0 90px}
+.hero-copy .open-sub{color:#b9cbdb;font-size:1.05rem;margin:20px 0 0;max-width:46ch;text-shadow:0 1px 20px rgba(0,0,0,.6)}
+.hero-copy .tagline{text-shadow:0 1px 18px rgba(0,0,0,.55)}
+
+/* portrait screens: the source is vertical, so it fills perfectly —
+   drop the copy to the lower third over a vertical scrim */
+@media (max-width:860px){
+  .hero{align-items:flex-end}
+  .hero-scrim{
+    background:linear-gradient(to bottom,rgba(3,7,14,.66) 0%,rgba(3,7,14,.12) 26%,rgba(3,7,14,.62) 56%,rgba(3,7,14,.94) 82%,var(--void) 100%);
+  }
+  .hero-copy{max-width:none;padding:0 0 104px}
+  .hero-copy .open-sub{max-width:38ch}
 }
-.cine-controls{position:absolute;left:0;right:0;bottom:11px;z-index:3;display:flex;gap:7px;justify-content:center}
-.cine-btn{
-  background:rgba(4,12,22,.74);border:1px solid rgba(79,210,255,.3);color:var(--text);
-  font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
-  padding:.44rem .78rem;border-radius:999px;cursor:pointer;backdrop-filter:blur(8px);
+
+/* shown only when autoplay is refused (Low Power Mode, reduced motion) */
+.hero-play{
+  position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:3;
+  display:inline-flex;align-items:center;gap:.55rem;
+  background:rgba(4,12,22,.78);border:1px solid rgba(79,210,255,.4);color:var(--text);
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  padding:.62rem 1.1rem;border-radius:999px;cursor:pointer;backdrop-filter:blur(8px);
   transition:border-color .2s,background .2s;
 }
-.cine-btn:hover{border-color:var(--cyan);background:rgba(10,24,40,.9)}
-.cine-cap{
-  margin:14px 0 0;text-align:center;font-family:var(--mono);font-size:9.5px;
-  letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2);line-height:1.8;
+.hero-play:hover{border-color:var(--cyan);background:rgba(10,24,40,.92)}
+.hero-play[hidden]{display:none}
+
+.hero-scroll{
+  position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:2;
+  font-family:var(--mono);font-size:10px;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--muted);text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:9px;
 }
-.scroll-hint{margin-top:30px;font-family:var(--mono);font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted-2)}
+.hero-scroll:hover{color:var(--cyan-hot)}
+.hero-scroll::after{
+  content:"";width:1px;height:34px;
+  background:linear-gradient(to bottom,var(--cyan),transparent);
+  animation:scrollcue 2.4s var(--ease) infinite;
+}
+@keyframes scrollcue{0%{opacity:0;transform:scaleY(.3);transform-origin:top}50%{opacity:1}100%{opacity:0;transform:scaleY(1);transform-origin:top}}
+@media (prefers-reduced-motion:reduce){.hero-scroll::after{animation:none;opacity:.7}}
+
+/* header sits transparent over the video, then solidifies on scroll */
+.site-header{transition:background .3s var(--ease),border-color .3s var(--ease)}
+.js-ready .site-header:not(.stuck){background:transparent;border-bottom-color:transparent;backdrop-filter:none}
 
 /* ============================================================
    POINTER-REACTIVE SURFACES — tilt + cursor-tracking glow
