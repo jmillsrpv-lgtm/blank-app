@@ -19,11 +19,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="/assets/css/main.css?v=3">
+<link rel="stylesheet" href="/assets/css/main.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="field" aria-hidden="true"></div>
+
+<div class="pbar" data-deadline="2026-12-15T00:00:00">
+  <div class="pbar-in">
+    <span class="pbar-save" data-dl-only>Founding presale</span>
+    <span data-dl-only><b>$99.99</b> for the full system &mdash; <b>$149</b> after Monday 14 December.</span>
+    <span data-dl-past hidden>Founding members keep the rate they started on.</span>
+    <a href="#early">Reserve your rate &rarr;</a>
+  </div>
+</div>
 
 <header class="site-header">
   <div class="wrap hdr">
@@ -51,13 +60,14 @@
 </header>
 
 <main id="main">
-  <section aria-labelledby="pr-title">
+  <section aria-labelledby="pr-title" data-deadline="2026-12-15T00:00:00">
     <div class="lamp" aria-hidden="true"></div>
     <div class="wrap spatial">
       <div class="sec-head s-head rv">
         <p class="sec-kicker">Pricing</p>
-        <h1 class="page-title" id="pr-title">Three plans. That is the whole menu.</h1>
-        <p class="lead">Start with contracts for the price of a coffee. Move up to the full workspace when the work demands it. Monthly, no setup fees, cancel any time.</p>
+        <h1 class="page-title" id="pr-title"><span data-dl-only>Presale prices.<br>They go up on Tuesday.</span><span data-dl-past hidden>Three plans.<br>Founding rates locked.</span></h1>
+        <p class="lead" data-dl-only>Reserve before <strong style="color:#eaf4ff">Monday 14 December</strong> and you keep the rate you came in on for as long as you stay subscribed. Monthly, no setup fee, cancel any time.</p>
+        <p class="lead" data-dl-past hidden>Founding members keep the rate they came in on for as long as they stay subscribed. Monthly, no setup fee, cancel any time.</p>
       </div>
       <p class="rail s-rail" aria-hidden="true">Plans</p>
 
@@ -66,17 +76,21 @@
         <div class="presale glow glow-copper" data-react>
           <div>
             <p class="presale-mark">Founding Member Presale</p>
-            <h2>Lock the founding rate before launch</h2>
-            <p>A limited founding cohort comes in ahead of general availability &mdash; and keeps the rate they started on.</p>
+            <h2>This is a presale. Here is what happens next.</h2>
+            <p>You are reserving a place and a rate, not buying access today.</p>
             <ul class="presale-points">
-              <li>Early access to each module as it goes live, Ø.Sign first</li>
+              <li>You are not charged today &mdash; we confirm your place and your rate by email first</li>
               <li>Your founding rate locked for as long as you stay subscribed</li>
               <li>Onboarding directly with the founder, not a help centre</li>
             </ul>
+            <div class="ships">
+              <strong>When you actually get it</strong>
+              Accounts open in batches from <b style="color:#eaf4ff">Monday 14 December</b>. Depending on where you land in the queue, allow a week or two for yours. You are not billed before your access opens, and if the dates slip you hear it from us first.
+            </div>
           </div>
           <div class="presale-cta">
             <a class="btn btn-copper" href="/#early-access" data-plan="Founding Member Presale">Reserve a founding place</a>
-            <p class="presale-fine">No card is taken on this page. We confirm your place and your founding rate by email before anything is billed.</p>
+            <p class="presale-fine">Reserving costs nothing and commits you to nothing. No card is taken on this page.</p>
           </div>
         </div>
       </div>
@@ -116,7 +130,9 @@
           <div class="tier flag rv glow" data-react>
             <p class="tier-flagmark">Full ecosystem</p>
             <h3>Zero Point Pro</h3>
-            <p class="price">$99.99<span> / month</span></p>
+            <p class="was" data-dl-only>List price <s>$149 / month</s></p>
+            <p class="price now">$99.99<span> / month</span></p>
+            <p class="price-save" data-dl-only>Save $49 a month, locked in</p>
             <p class="scope">Everything in Starter plus the AI phone receptionist, automation workflows, and priority access to Ø.Sign Pro and upcoming Deal Compass tools.</p>
             <ul class="plan-points">
               <li>Everything in Starter</li>
@@ -135,7 +151,7 @@
       <div class="s-wide rv">
         <p class="price-note">
           Monthly subscriptions, no setup fees, cancel any time from billing inside your account.
-          Plans are chosen and managed when you sign in &mdash; there is no checkout on this page.
+          <span data-dl-only>These are founding presale rates, not list prices. </span>There is no checkout on this page &mdash; we confirm your place and your rate by email.
           The AI phone receptionist runs as a guided pilot on Pro: we set it up with you and leave your
           existing call routing alone until you choose to switch.
           Questions about a plan: <a href="mailto:jake@rpvdeals.com">jake@rpvdeals.com</a>.
@@ -154,6 +170,6 @@
   </div>
 </footer>
 <script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
-<script src="/assets/js/main.js?v=3" defer></script>
+<script src="/assets/js/main.js?v=4" defer></script>
 </body>
 </html>

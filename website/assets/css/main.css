@@ -45,6 +45,8 @@ a:hover{color:var(--cyan-hot)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
 
+/* author-level, so a class with display set cannot outrank the hidden attribute */
+[hidden]{display:none !important}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .skip{position:absolute;left:-9999px;top:0;z-index:999;background:var(--cyan);color:#001018;padding:.7rem 1.1rem;font-weight:700;border-radius:0 0 8px 0}
 .skip:focus{left:0}
@@ -152,6 +154,77 @@ h3{font-size:1.18rem;font-weight:680;margin:0 0 8px;letter-spacing:-.01em}
 .btn-copper{background:linear-gradient(135deg,#e9a76b,#b36a32);color:#1a0d02;box-shadow:0 8px 34px rgba(200,127,69,.3)}
 .btn-copper:hover{color:#1a0d02;box-shadow:0 12px 46px rgba(200,127,69,.46)}
 .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+
+/* ============================================================
+   FOUNDING PRESALE BAR — the offer, before anything else
+   ============================================================ */
+.pbar{
+  position:relative;z-index:70;
+  background:linear-gradient(97deg,#1a1109 0%,#2a1a0d 42%,#120b05 100%);
+  border-bottom:1px solid rgba(200,127,69,.34);
+  font-size:.86rem;
+}
+.pbar-in{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:6px 16px;padding:9px 20px;text-align:center;
+}
+.pbar b{color:var(--copper-hot);font-weight:700}
+.pbar .pbar-save{
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:#1a0d02;background:linear-gradient(135deg,#e9a76b,#c87f45);
+  padding:.26rem .6rem;border-radius:999px;white-space:nowrap;font-weight:700;
+}
+.pbar span{color:var(--steel)}
+.pbar a{color:var(--copper-hot);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.pbar a:hover{color:#ffd0a2}
+@media (max-width:620px){.pbar{font-size:.8rem}.pbar-in{padding:8px 16px;gap:5px 10px}}
+
+/* ============================================================
+   SLASHED PRICING — the anchor, then the founding rate
+   ============================================================ */
+.was{
+  display:block;font-family:var(--mono);font-size:.82rem;letter-spacing:.04em;
+  color:var(--muted-2);margin:12px 0 -4px;
+}
+.was s{text-decoration:line-through;text-decoration-color:rgba(200,127,69,.8);text-decoration-thickness:2px}
+.tier .price.now{margin-top:2px}
+.price-save{
+  display:inline-block;margin:6px 0 0;
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--copper-hot);border:1px solid rgba(200,127,69,.42);background:rgba(200,127,69,.1);
+  padding:.26rem .58rem;border-radius:999px;
+}
+.ships{
+  margin:16px 0 0;padding:12px 14px;border-radius:10px;
+  border:1px solid var(--line-soft);background:rgba(3,9,17,.55);
+  color:var(--steel);font-size:.85rem;line-height:1.6;
+}
+.ships strong{color:#eaf4ff;display:block;font-size:.8rem;
+  font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px}
+
+/* the stack-cost anchor */
+.stack{
+  border:1px solid var(--line-soft);border-radius:var(--radius);padding:24px;
+  background:linear-gradient(168deg,rgba(13,26,43,.84),rgba(6,13,24,.92));
+}
+.stack h3{font-size:1.02rem;margin:0 0 14px}
+.stack ul{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.stack li{
+  display:flex;justify-content:space-between;gap:16px;align-items:baseline;
+  padding:9px 0;border-bottom:1px solid var(--line-soft);
+  color:var(--steel);font-size:.9rem;
+}
+.stack li:last-child{border-bottom:0}
+.stack li span:last-child{color:var(--muted-2);font-family:var(--mono);font-size:.78rem;white-space:nowrap}
+.stack .stack-sum{color:#eaf4ff;font-weight:650;border-top:1px solid rgba(200,127,69,.34);border-bottom:0;margin-top:6px;padding-top:13px}
+.stack .stack-sum span:last-child{color:var(--copper-hot);font-size:.88rem}
+
+.mod-free{
+  display:inline-block;margin-left:8px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:#7fe3b0;border:1px solid rgba(127,227,176,.4);background:rgba(127,227,176,.08);
+  padding:.22rem .5rem;border-radius:999px;vertical-align:middle;
+}
 
 /* ============================================================
    HEADER — real, persistent, never hidden
@@ -472,6 +545,27 @@ section{padding:86px 0;position:relative}
 .mod h4{font-size:1rem;margin:0 0 7px;font-weight:660;letter-spacing:-.01em}
 .mod p{margin:0;font-size:.88rem;color:var(--muted);line-height:1.55}
 .mod .chip{margin-bottom:11px}
+
+/* Featured modules. These rules must sit after .mod: at equal specificity
+   the later rule wins, and .mod sets grid-column itself. */
+@media (min-width:700px){
+  .mod-span6{grid-column:span 6}
+  .mod-span3{grid-column:span 3}
+}
+.mod-feature h4{font-size:1.26rem;letter-spacing:-.015em;margin-bottom:10px}
+.mod-feature p{font-size:.95rem;color:var(--steel);line-height:1.6}
+.mod-feature .mod-why{color:var(--muted);font-size:.89rem;margin-top:11px}
+.mod-copper{
+  border-color:rgba(200,127,69,.36);
+  background:
+    radial-gradient(64% 150% at 88% 2%,rgba(200,127,69,.17),transparent 64%),
+    linear-gradient(165deg,rgba(26,19,12,.84),rgba(5,11,20,.92));
+}
+@media (min-width:700px){
+  .mod-copper{padding:26px 30px}
+  .mod-copper h4{font-size:1.5rem}
+  .mod-copper p{max-width:62ch}
+}
 
 /* ============================================================
    REAL PRODUCT CAPTURES

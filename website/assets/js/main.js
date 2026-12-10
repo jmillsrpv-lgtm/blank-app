@@ -379,6 +379,24 @@
   }
 
   /* ---------------------------------------------------------------
+     Dated offer copy.
+     A deadline hard-coded into a static page becomes a false scarcity
+     claim the morning after it passes. Anything inside a [data-deadline]
+     block marked [data-dl-only] is withdrawn once that moment is past,
+     and the [data-dl-past] wording takes its place, so the page can
+     never advertise a deadline that has already gone.
+     --------------------------------------------------------------- */
+  function initDeadline() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-deadline]'), function (host) {
+      var when = Date.parse(host.getAttribute('data-deadline'));
+      if (isNaN(when) || Date.now() < when) return;
+      host.setAttribute('data-expired', '');
+      Array.prototype.forEach.call(host.querySelectorAll('[data-dl-only]'), function (el) { el.hidden = true; });
+      Array.prototype.forEach.call(host.querySelectorAll('[data-dl-past]'), function (el) { el.hidden = false; });
+    });
+  }
+
+  /* ---------------------------------------------------------------
      Mark the current page in the nav
      --------------------------------------------------------------- */
   function initNav() {
@@ -401,6 +419,7 @@
     initPointer();
     initForms();
     initPlanPrefill();
+    initDeadline();
     initNav();
     document.documentElement.classList.add('js-ready');
   }
