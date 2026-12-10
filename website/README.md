@@ -115,12 +115,30 @@ honeypot submissions, and delivers via Resend. To turn it on, set on the Vercel 
 Until `RESEND_API_KEY` is set the endpoint returns 503 and the browser falls back to the
 pre-filled mail client. It never shows a success message unless delivery was accepted.
 
-## Known conflicts to resolve
+## Decisions applied
 
-- **Pricing.** This site publishes the brief's eight-tier architecture. The live app publishes
-  three tiers ($4.99 O.Sign Standalone / $49.99 Starter / $99.99 Pro) and has Stripe wired to
-  them. These do not match. Nothing here is a live checkout.
-- **Domain.** `software.rpvdeals.com` is already verified on the `deal-compass` project (the
-  production app). It cannot serve this marketing site without being taken off that app.
+- **Pricing matches the live app.** The site publishes the three plans the app actually
+  charges: $4.99 O.Sign Standalone, $49.99 Starter, $99.99 Pro. Feature bullets are taken
+  from the app's own plan cards, not invented. Compass Relay is presented as a founders
+  pilot because the app offers it that way, not as a published monthly tier.
+  There is no checkout on this site; plans are chosen after sign-in.
+- **Sign in** links in the header (and mobile nav) point at the Deal Compass app at
+  `https://deal-compass-peach.vercel.app`, opening in a new tab. That URL is stable
+  whether or not the custom domain moves.
+
+## Outstanding
+
+- **Domain move needs one dashboard action.** `software.rpvdeals.com` is still attached to
+  the `deal-compass` project. This Vercel connector has no remove-domain tool, so it must be
+  detached there first (Vercel > deal-compass > Settings > Domains > remove
+  `software.rpvdeals.com`), after which it can be added to `zero-point-os-launch`. The
+  GoDaddy CNAME already points at Vercel, so no DNS edit is needed for the move. Deal Compass
+  stays reachable at `deal-compass-peach.vercel.app` throughout. Canonical URLs on this site
+  already point at `software.rpvdeals.com`.
+- **Pre-sale purchase flow is not built.** Taking payment, creating accounts and holding
+  Deal Compass access until launch needs a billing decision and a change inside the app
+  (an approval flag or allowlist). Not attempted here.
+- **Two captures still missing** — the Zero Point OS walkthrough and the O.Sign contract
+  flow are behind the app login.
 - **Brand.** The app calls itself `0.OS` / `ZeroPoint OS by RPV`; this site uses the approved
-  `ZERO POINT OS` / stylised `ZERØ POINT ØS`.
+  `ZERO POINT OS` / stylised `ZERO POINT OS`.
