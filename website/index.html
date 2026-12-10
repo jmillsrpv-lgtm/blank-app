@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="/assets/css/main.css?v=5">
+<link rel="stylesheet" href="/assets/css/main.css?v=6">
 <link rel="preload" as="image" href="/assets/media/poster.jpg">
 <script type="application/ld+json">
 {
@@ -71,6 +71,7 @@
     </a>
     <nav class="nav" data-nav aria-label="Primary">
       <a href="#products">Products</a>
+      <a href="#founders-club">Founders</a>
       <a href="/pricing">Pricing</a>
       <a href="/about">About</a>
       <a class="btn btn-primary" href="#early-access">Early Access</a>
@@ -79,6 +80,7 @@
   <nav class="mobilenav" data-nav aria-label="Primary, compact">
     <a href="#products">Products</a>
     <a href="#navigator">The system</a>
+    <a href="#founders-club">Founders</a>
     <a href="/pricing">Pricing</a>
     <a href="/about">About</a>
     <a href="#early-access">Early Access</a>
@@ -782,7 +784,7 @@
             <h3>This is a presale. Here is exactly what happens next.</h3>
             <ul class="presale-points">
               <li><strong style="color:#eaf4ff">You are not charged today.</strong> No card is taken on this site. We confirm your place and your rate by email first.</li>
-              <li><strong style="color:#eaf4ff">Access starts Monday 14 December.</strong> We open accounts in batches from that day, so allow a week or two for yours depending on where you land in the queue.</li>
+              <li><strong style="color:#eaf4ff">You get in before everybody else.</strong> Founders get sneak-peek access to the system while it is still being finished. The full product goes live <b style="color:#eaf4ff">Monday 14 December</b>, and accounts open in batches from there.</li>
               <li><strong style="color:#eaf4ff">Your rate is locked.</strong> <span data-dl-only>Pro goes to $149 after Monday, and may go higher as testing finishes. </span>You keep the rate you came in on for as long as you stay subscribed.</li>
               <li><strong style="color:#eaf4ff">You are set up by the founder.</strong> Not a help centre, not a chatbot &mdash; particularly for the receptionist, which we configure with you and test before it touches your live line.</li>
             </ul>
@@ -791,6 +793,51 @@
             <a class="btn btn-copper" href="#early-access" data-plan="Founding Member Presale">Reserve a founding place</a>
             <p class="presale-fine">Reserving costs nothing and commits you to nothing. If the dates slip, you hear it from us before you are billed, not after.</p>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOUNDERS CLUB ===================== -->
+  <section id="founders-club" aria-labelledby="fc-title" data-deadline="2026-12-15T00:00:00">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <p class="sec-kicker sec-kicker-copper">The Founders Club</p>
+        <h2 id="fc-title">&ldquo;Founding member&rdquo; is not a marketing label here</h2>
+      </div>
+
+      <div class="club">
+        <div class="club-intro rv">
+          <p class="lead">Most software calls you a founding member because you signed up on a Tuesday. Everyone who ever signs up gets the badge, and it means nothing.</p>
+          <p>The Founders Club opens for a few days, closes, and stays shut. We do not expect to open it more than once or twice a year. The people who come in this week are its first members, and they stay members &mdash; not just for this product, but for everything we release after it.</p>
+          <p>There is a selfish reason for it, and we would rather say it than hide it: we want people who will actually use the thing, tell us what is broken, and give us a fair hearing while we fix it. That is worth paying for, so we pay for it in price, in leads, and in access.</p>
+        </div>
+
+        <div class="perks rv" data-stagger>
+          <div class="perk perk-copper" data-react>
+            <h4>Your price is locked for twelve months</h4>
+            <p>Whatever rate you come in on this week is what you pay for a full year. Not &ldquo;until we review pricing&rdquo; &mdash; twelve months.</p>
+          </div>
+          <div class="perk perk-copper" data-react>
+            <h4>A filtered lead list every month, included</h4>
+            <p>Not a raw county pull. The kind of list that starts with tens of thousands of records and comes out the other end as a few hundred worth actually calling. One a month, at no extra cost, for as long as you are a founder.</p>
+          </div>
+          <div class="perk" data-react>
+            <h4>You shape what gets built</h4>
+            <p>You are not a support ticket. Tell us what is missing or wrong, and reasonable requests get built and shipped back to you &mdash; usually in days, not quarters.</p>
+          </div>
+          <div class="perk" data-react>
+            <h4>If a month is not right, we refund it</h4>
+            <p>Say the word and that month comes back to you. Then we fix what you told us about and show you the fix. We would rather earn the next month than keep one you were unhappy with.</p>
+          </div>
+        </div>
+
+        <p class="club-note rv">And when we release something new, founders see it first and get the founding rate on it before it is announced to anyone else. That is the whole point of a club you can only join a couple of times a year.</p>
+
+        <div class="rv" style="margin-top:4px">
+          <p class="lead" data-dl-only style="margin-bottom:14px">The Founders Club closes <strong style="color:#eaf4ff">Monday 14 December</strong>. After that the rate goes to $149 and the door shuts until we open it again.</p>
+          <p class="lead" data-dl-past hidden style="margin-bottom:14px">The Founders Club is closed for now. Founding members keep the rate and the perks they came in on.</p>
+          <a class="btn btn-copper" href="#early-access" data-plan="Founders Club">Claim a founding place</a>
         </div>
       </div>
     </div>
@@ -849,6 +896,7 @@
             <label for="ea-plan">Plan you want</label>
             <select id="ea-plan" name="plan">
               <option value="Not sure yet">Not sure yet</option>
+              <option value="Founders Club">Founders Club &mdash; founding place</option>
               <option value="Founding Member Presale">Founding Member Presale</option>
               <option value="Ø.Sign Standalone — $4.99/mo">Ø.Sign Standalone — $4.99/mo</option>
               <option value="Zero Point Starter — $49.99/mo">Zero Point Starter — $49.99/mo</option>
@@ -953,6 +1001,6 @@
 </footer>
 
 <script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
-<script src="/assets/js/main.js?v=5" defer></script>
+<script src="/assets/js/main.js?v=6" defer></script>
 </body>
 </html>

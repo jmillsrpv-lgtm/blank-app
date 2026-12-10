@@ -747,3 +747,18 @@ footer{position:relative;z-index:2;border-top:1px solid var(--line-soft);padding
 .js .rv{opacity:0;transform:translateY(20px);transition:opacity .75s var(--ease),transform .75s var(--ease)}
 .js .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}}
+
+/* ---- Founders Club ---- */
+.club{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.club-intro{max-width:72ch}
+.club-intro .lead{margin-top:0}
+.perks{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:760px){.perks{grid-template-columns:1fr 1fr}}
+.perk{padding:20px 22px;border-radius:12px;border:1px solid rgba(120,160,200,.18);
+  background:linear-gradient(180deg,rgba(14,26,42,.56),rgba(8,16,28,.46))}
+.perk h4{margin:0 0 7px;font-size:1.04rem;color:#eaf4ff;line-height:1.35}
+.perk p{margin:0;color:var(--steel);font-size:.95rem;line-height:1.62}
+.perk-copper{border-color:rgba(200,127,69,.34);
+  background:linear-gradient(180deg,rgba(40,24,14,.5),rgba(12,18,28,.46))}
+.club-note{margin:0;padding:16px 20px;border-radius:12px;
+  border:1px dashed rgba(120,160,200,.26);color:var(--steel);font-size:.93rem;line-height:1.65}
