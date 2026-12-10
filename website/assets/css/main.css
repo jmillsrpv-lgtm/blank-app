@@ -433,3 +433,30 @@ footer{
 .js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
 .js .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}}
+
+/* ---------- real product captures ---------- */
+.shot{
+  position:relative;margin:26px 0 0;padding:12px;
+  border:1px solid rgba(79,210,255,.22);border-radius:12px;
+  background:
+    radial-gradient(80% 110% at 50% 0%,rgba(29,127,168,.16),transparent 70%),
+    rgba(3,9,17,.7);
+  overflow:hidden;
+}
+.shot::before{
+  content:"";position:absolute;left:14px;top:14px;width:16px;height:16px;z-index:2;
+  border-left:1px solid rgba(79,210,255,.5);border-top:1px solid rgba(79,210,255,.5);
+}
+.shot::after{
+  content:"";position:absolute;right:14px;bottom:14px;width:16px;height:16px;z-index:2;
+  border-right:1px solid rgba(79,210,255,.5);border-bottom:1px solid rgba(79,210,255,.5);
+}
+.shot img{
+  display:block;width:100%;height:auto;border-radius:9px;
+  border:1px solid rgba(174,190,205,.1);
+}
+.shot figcaption{
+  margin:12px 4px 2px;color:var(--muted-2);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;line-height:1.85;
+}

@@ -85,7 +85,18 @@
         var on = n === i;
         t.setAttribute('aria-selected', on ? 'true' : 'false');
         t.setAttribute('tabindex', on ? '0' : '-1');
-        if (panels[n]) panels[n].hidden = !on;
+        if (panels[n]) {
+          panels[n].hidden = !on;
+          /* Reveal animations are driven by IntersectionObserver, which never
+             fires for content inside a panel that was hidden at observe time.
+             Reveal the newly shown panel's elements directly. */
+          if (on) {
+            Array.prototype.forEach.call(panels[n].querySelectorAll('.rv'), function (el) {
+              el.classList.add('in');
+            });
+            if (panels[n].classList.contains('rv')) panels[n].classList.add('in');
+          }
+        }
       });
       if (focus) tabs[i].focus();
       if (push) {
@@ -157,28 +168,54 @@
   function initForms() {
     Array.prototype.forEach.call(document.querySelectorAll('form[data-mailto]'), function (form) {
       var status = form.querySelector('.form-status');
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        if (!form.reportValidity()) return;
+      var submit = form.querySelector('[type="submit"]');
+      var to = form.dataset.mailto;
 
-        var to = form.dataset.mailto;
-        var subject = form.dataset.subject || 'Website enquiry';
+      function collect() {
+        var data = { kind: form.dataset.kind || 'enquiry' };
         var lines = [];
         Array.prototype.forEach.call(form.elements, function (el) {
           if (!el.name || el.type === 'submit') return;
+          data[el.name] = el.value;
+          if (el.name === 'company') return; /* honeypot, not shown to humans */
           var label = form.querySelector('label[for="' + el.id + '"]');
-          var name = label ? label.textContent.trim() : el.name;
-          lines.push(name + ': ' + (el.value || '—'));
+          lines.push((label ? label.textContent.trim() : el.name) + ': ' + (el.value || '—'));
         });
+        return { data: data, lines: lines };
+      }
 
-        var href = 'mailto:' + to +
-          '?subject=' + encodeURIComponent(subject) +
+      function mailtoFallback(lines) {
+        window.location.href = 'mailto:' + to +
+          '?subject=' + encodeURIComponent(form.dataset.subject || 'Website enquiry') +
           '&body=' + encodeURIComponent(lines.join('\n'));
+        if (status) status.textContent = 'Opening your email app with this message ready to send to ' + to + '.';
+      }
 
-        window.location.href = href;
-        if (status) {
-          status.textContent = 'Opening your email app with this message ready to send to ' + to + '.';
-        }
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+        var c = collect();
+
+        if (!window.fetch) { mailtoFallback(c.lines); return; }
+        if (status) status.textContent = 'Sending…';
+        if (submit) submit.disabled = true;
+
+        window.fetch('/api/lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(c.data)
+        }).then(function (r) {
+          if (r && r.ok) {
+            form.reset();
+            if (status) status.textContent = 'Sent. We have your request and will reply to the address you gave.';
+          } else {
+            mailtoFallback(c.lines);
+          }
+        })['catch'](function () {
+          mailtoFallback(c.lines);
+        }).then(function () {
+          if (submit) submit.disabled = false;
+        });
       });
     });
   }

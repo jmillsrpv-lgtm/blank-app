@@ -83,3 +83,44 @@ contract application.
 `software.rpvdeals.com` is set as the canonical host in the three page `<head>`s,
 in `robots.txt` and in `sitemap.xml`. Recheck the CNAME target against the final
 Vercel project before editing DNS, and update these files if the host changes.
+
+## Status update — real assets landed
+
+**Now real, no longer placeholder:**
+- `assets/media/firefly-master.mp4` — the supplied Firefly master video (720x1280, 8.0s, 24fps),
+  re-encoded for web (1.9 MB, audio stripped for muted inline autoplay). The hero plays it.
+- `assets/media/poster.jpg`, `emblem.png`, `icon-*.png`, `og.jpg`, `seq-01..08.webp` — all
+  regenerated from frames of that video. The emblem is the hound-in-rose from the resolved frame.
+- `assets/media/captures/*.webp` — real screenshots captured from the running `deal-compass`
+  app (publicly reachable routes only).
+
+**Capture provenance.** Captures were taken from `jmillsrpv-lgtm/deal-compass` running locally.
+Only unauthenticated routes could be reached, so these are real product screens but not the
+signed-in workspace:
+- `cap-dealcompass.webp` — `/lp` live deal-underwriting panel
+- `cap-relay.webp` — `/receptionist` founders pilot
+- `cap-underdog.webp` — `/lp` funnels workshop + sales-psychology panel
+
+**Still placeholder** (needs a signed-in session to capture): the Zero Point OS full-ecosystem
+walkthrough and the O.Sign contract/signing flow.
+
+## Lead capture backend
+
+`api/lead.js` is a Vercel serverless function at `POST /api/lead`. It validates input, drops
+honeypot submissions, and delivers via Resend. To turn it on, set on the Vercel project:
+- `RESEND_API_KEY` (required)
+- `LEAD_FROM_EMAIL` (a sender on a Resend-verified domain; defaults to `onboarding@resend.dev`)
+- `LEAD_TO_EMAIL` (defaults to `jake@rpvdeals.com`)
+
+Until `RESEND_API_KEY` is set the endpoint returns 503 and the browser falls back to the
+pre-filled mail client. It never shows a success message unless delivery was accepted.
+
+## Known conflicts to resolve
+
+- **Pricing.** This site publishes the brief's eight-tier architecture. The live app publishes
+  three tiers ($4.99 O.Sign Standalone / $49.99 Starter / $99.99 Pro) and has Stripe wired to
+  them. These do not match. Nothing here is a live checkout.
+- **Domain.** `software.rpvdeals.com` is already verified on the `deal-compass` project (the
+  production app). It cannot serve this marketing site without being taken off that app.
+- **Brand.** The app calls itself `0.OS` / `ZeroPoint OS by RPV`; this site uses the approved
+  `ZERO POINT OS` / stylised `ZERØ POINT ØS`.
