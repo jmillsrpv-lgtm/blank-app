@@ -379,6 +379,43 @@
   }
 
   /* ---------------------------------------------------------------
+     Product screen recordings.
+     preload="none" so nothing downloads until a clip is actually
+     reached; it plays while on screen and pauses when it leaves, so a
+     phone is not decoding video it cannot see. Reduced motion gets the
+     poster and a one-tap play rather than a dead frame.
+     --------------------------------------------------------------- */
+  function initClips() {
+    var clips = Array.prototype.slice.call(document.querySelectorAll('[data-clip]'));
+    if (!clips.length) return;
+
+    clips.forEach(function (v) {
+      var btn = v.parentNode.querySelector('[data-clip-play]');
+
+      function offer() { if (btn) btn.hidden = false; }
+      function start() {
+        var p = v.play();
+        if (p && typeof p.then === 'function') {
+          p.then(function () { if (btn) btn.hidden = true; })['catch'](offer);
+        }
+      }
+      if (btn) {
+        btn.addEventListener('click', function () { btn.hidden = true; start(); });
+      }
+      if (reduced) { offer(); return; }
+
+      if (!('IntersectionObserver' in window)) { start(); return; }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { start(); }
+          else if (!v.paused) { v.pause(); }
+        });
+      }, { threshold: 0.35 });
+      io.observe(v);
+    });
+  }
+
+  /* ---------------------------------------------------------------
      Dated offer copy.
      A deadline hard-coded into a static page becomes a false scarcity
      claim the morning after it passes. Anything inside a [data-deadline]
@@ -420,6 +457,7 @@
     initForms();
     initPlanPrefill();
     initDeadline();
+    initClips();
     initNav();
     document.documentElement.classList.add('js-ready');
   }

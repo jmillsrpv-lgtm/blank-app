@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="/assets/css/main.css?v=4">
+<link rel="stylesheet" href="/assets/css/main.css?v=5">
 <link rel="preload" as="image" href="/assets/media/poster.jpg">
 <script type="application/ld+json">
 {
@@ -694,10 +694,26 @@
           </div>
         </div>
 
-        <figure class="shot rv">
-          <img src="/assets/media/captures/cap-analyzer.webp" width="1497" height="861" loading="lazy" decoding="async"
-               alt="Deal analyzer: ARV 185,000, repairs 30,000 and offer 88,000 resolving into a 129,500 buy number, 138,750 disposition number and a 50,750 spread">
-          <figcaption>A real deal, mid-underwrite: $185,000 ARV, $30,000 of repairs, an $88,000 offer &mdash; and the $50,750 spread it leaves.</figcaption>
+        <figure class="shot clip rv">
+          <span class="clip-tag">Screen recording &middot; sample data</span>
+          <video muted loop playsinline preload="none" width="1280" height="800"
+                 poster="/assets/media/clips/crm-from-call.jpg" data-clip
+                 aria-label="Screen recording: a lead created by the AI receptionist opens in the CRM, showing the inbound call summary and the full call transcript on the seller timeline">
+            <source src="/assets/media/clips/crm-from-call.mp4" type="video/mp4">
+          </video>
+          <button type="button" class="clip-play" data-clip-play hidden><span aria-hidden="true">&#9654;</span> Play</button>
+          <figcaption>The receptionist hands over to the CRM. The lead is tagged <b>retell:inbound</b>, and the seller timeline carries the call summary and the full transcript &mdash; &ldquo;Retell AI answered inbound call (3m 18s)&rdquo;. Recorded from the running product on its sample workspace.</figcaption>
+        </figure>
+
+        <figure class="shot clip rv">
+          <span class="clip-tag">Screen recording &middot; sample data</span>
+          <video muted loop playsinline preload="none" width="1280" height="800"
+                 poster="/assets/media/clips/crm-to-analyzer.jpg" data-clip
+                 aria-label="Screen recording: opening a CRM lead in the deal analyzer, which loads the property address and returns the buy number, recommended sale price and spread">
+            <source src="/assets/media/clips/crm-to-analyzer.mp4" type="video/mp4">
+          </video>
+          <button type="button" class="clip-play" data-clip-play hidden><span aria-hidden="true">&#9654;</span> Play</button>
+          <figcaption>Same seller, straight into the maths. The property carries across from the record, and the analyzer returns the buy number, the recommended sale price and the spread. Recorded from the running product on its sample workspace.</figcaption>
         </figure>
 
         <figure class="shot rv">
@@ -936,6 +952,6 @@
 </footer>
 
 <script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
-<script src="/assets/js/main.js?v=4" defer></script>
+<script src="/assets/js/main.js?v=5" defer></script>
 </body>
 </html>
