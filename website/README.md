@@ -1,144 +1,108 @@
-# Zero Point OS — master launch site
+# Zero Point OS — public launch site
 
-Static site for the RPV Software / Zero Point OS public launch.
-No build step: plain HTML, one stylesheet, one script. Deploys as-is.
+Static site (plain HTML/CSS/JS, no build step) deployed to Vercel from git.
+Vercel project: `zero-point-os-launch`, root directory `website`.
 
-```
-index.html      opening sequence, positioning, ecosystem compass, product chapters,
-                pricing preview, founder, early access, investor enquiry
-pricing.html    all eight launch tiers            -> /pricing
-about.html      founder, brand hierarchy, investors -> /about
-404.html        off-the-map page
-vercel.json     clean URLs, asset caching, security headers
-assets/css/main.css
-assets/js/main.js
-assets/media/   frames + emblem + poster + og image
-```
+## Brand structure
 
-Run locally: `python3 -m http.server 8099` then open http://127.0.0.1:8099
+The site presents three names and nothing else:
 
-## Art direction
+| Name | What it is |
+|---|---|
+| **ZERØ POINT ØS** | The platform. One account, one login. (`Zero Point OS` in titles, meta, alt text and schema for SEO/accessibility.) |
+| **Ø.Sign** | Digital contracts — creation, e-signing, PDF, audit trail. Standalone; no workspace required. |
+| **Ø.HQ** | The workspace hub: landing pages, funnels, mini-CRM, deal analyzer, AI receptionist — presented as *modules*, not brands. |
 
-Locked to the supplied Firefly dog-to-compass sequence. `assets/media/seq-01..08.webp`
-are the eight frames of that sequence, cut from the contact sheet in the handoff brief,
-in source order. The emblem, poster and OG image are all derived from frame 8.
-No generated imagery stands in for product UI anywhere on the site.
+Parent credit ("Built by RPV Software (Reservoir Property Ventures)") appears only in
+the footer and the About/founder section.
 
-## Drop-in slots — these are the only things still missing
+Retired and must not return: *Compass Relay* as a standalone brand or tier,
+*Underdog Essential/Growth/Pro*, *Underdog Marketing Suite*, *The North Star*,
+*Underdog Revolution*, *Connected Ecosystem*. **Deal Compass** is referenced only as
+upcoming tooling reaching Pro first — never as a shipping product.
 
-### 1. The master video  (highest priority)
-Put the real file at `assets/media/firefly-master.mp4`. Nothing else to change.
+## Pricing — three tiers, matching live Stripe
 
-The opening already uses a `<video>` element pointed at that path. While the file is
-absent the player detects the failure and falls back to the eight real frames played
-in sequence. Once the mp4 is in place it plays instead, automatically, with the poster,
-replay, skip and reduced-motion handling already wired.
+| Plan | Price | Scope |
+|---|---|---|
+| Ø.Sign Standalone | $4.99/mo | Contract creation, e-signing, PDF & audit trail. Badge: *Agentic Pro upgrade launching soon.* |
+| Zero Point Starter | $49.99/mo | Ø.Sign + Ø.HQ pages & funnels, mini-CRM, core real estate tools |
+| Zero Point Pro | $99.99/mo | Everything in Starter + AI phone receptionist, automation workflows, priority access to Ø.Sign Pro and upcoming Deal Compass tools |
 
-### 2. Real app captures
-Each product chapter has a `.capture` slot holding a short "publishing with launch"
-notice. Replace the inner `<p>` with the real screenshot or recording:
+No $149.99 tier. No usage caps are stated anywhere, because none are verified.
+There is no checkout on the site — plans are chosen inside the account.
 
-```html
-<div class="capture" style="padding:0">
-  <img src="/assets/media/deal-compass-dashboard.webp" alt="Deal Compass dashboard" loading="lazy">
-</div>
-```
+### Founding Member Presale
+Banner sits directly above the pricing cards (and below them on the homepage preview).
+Its CTA goes to the early-access form, which emails `jake@rpvdeals.com`.
+**It takes no payment and must not claim to.** The copy says so explicitly.
+Reserving a place preselects "Founding Member Presale" on the form's plan field.
 
-Needed, per the brief's capture plan:
-- Deal Compass — dashboard, CRM, deal analysis, follow-up
-- Ø.Sign — contract creation, signing, PDF, audit trail
-- Compass Relay — a recorded test call plus the matching CRM activity
-- Underdog — landing page / funnel builder, templates, quiz flow
+## Real assets only
 
-### 3. Approved logo asset
-The header currently uses the compass-and-hound emblem cropped from frame 8
-(`assets/media/emblem.png`) with a type-set `ZERØ POINT ØS` wordmark. Swap in the
-official logo when it exists; it is referenced in four places plus the two icon files.
+Every screenshot is captured from the running product. No generated mockups are ever
+presented as software.
 
-### 4. Lead capture endpoint
-Both forms are real and validated, and submit by composing a pre-filled message to
-jake@rpvdeals.com. No fake success state is ever shown. To POST to a real endpoint
-instead, replace the submit handler in `assets/js/main.js` (`initForms`).
+| File | What it shows |
+|---|---|
+| `captures/cap-analyzer.webp` | The deal analyzer underwriting a real deal (ARV/repairs/offer → buy, dispo, spread) |
+| `captures/cap-funnels.webp` | Funnels workshop: cloneable funnel packs + a sales-psychology lesson |
+| `captures/cap-reception.webp` | AI receptionist **founders pilot** process — not a live service |
 
-## Claims discipline
+Captures are cropped to the product itself, deliberately excluding the app's own
+marketing copy, its `0.OS` / `ZeroPoint OS by RPV` self-branding, its sign-in and
+account-creation controls, and any "answers calls 24/7" claim. Re-capture by running
+the app's dev server on :3000 and clipping the component (see git history for the
+Playwright clip scripts).
 
-Status chips are deliberate and should not be loosened without verification:
-- **In production** — Deal Compass, Ø.Sign
-- **Launching** — Zero Point OS, Compass Relay, Underdog Marketing Suite
-- **Roadmap** — every unshipped capability, tagged inline in the feature lists
+Two panels carry honest placeholders rather than invented UI: the full-platform
+walkthrough, and the Ø.Sign signing flow.
 
-Compass Relay is *not* described as live: the brief requires the Retell integration,
-webhook and call logging to be verified first.
+`firefly-master.mp4` is the supplied Firefly dog-to-compass video (720×1280, 8.04s),
+re-encoded H.264 faststart, audio stripped for muted autoplay. `seq-01..08.webp`,
+`poster.jpg`, `emblem.png`, `og.jpg` and the icons are all frames from it.
 
-Pricing shows the eight confirmed tiers. The earlier $74.99/month founding flagship
-price, the 100-contracts/month target and the unlimited-email discussion are **not**
-published, because the brief records them as unresolved. The page says usage limits
-and founding terms are published when billing opens. There is no checkout anywhere.
+## Behaviour
 
-Product CTAs all point at the early-access form. No marketing link routes into the
-contract application.
+- **Opening sequence** plays inline, muted, looping — never a blocking splash. Replay and
+  Skip controls. Falls back to the extracted frames if the video fails, and to a static
+  poster under `prefers-reduced-motion` (autoplay attribute removed, video paused).
+- **Navigator** is a real WAI-ARIA tablist: arrow keys, Home/End, roving tabindex,
+  deep links (`#zero-point-os`, `#o-sign`, `#o-hq`).
+- **Reveals** are IntersectionObserver-driven with per-group stagger, plus a scroll-end
+  safety sweep so a fast flick-scroll can never strand content at `opacity:0`.
+  Panels reveal their contents directly on open, because IO never fires for
+  `display:none` subtrees.
+- **Pointer reactivity** (cursor-tracking glow + tilt) is opt-in per element via
+  `data-react` / `data-tilt`, and disabled entirely for touch and reduced-motion.
+- **Header is persistent and never hidden.** No link anywhere redirects to the contract
+  app; there is no sign-in control on the marketing site.
 
-## Before the domain goes live
+## Lead capture
 
-`software.rpvdeals.com` is set as the canonical host in the three page `<head>`s,
-in `robots.txt` and in `sitemap.xml`. Recheck the CNAME target against the final
-Vercel project before editing DNS, and update these files if the host changes.
+`api/lead.js` (Vercel Node function) POSTs to Resend. It never reports success unless
+delivery was accepted; the browser falls back to a pre-filled mail client otherwise.
 
-## Status update — real assets landed
+Env on the Vercel project:
 
-**Now real, no longer placeholder:**
-- `assets/media/firefly-master.mp4` — the supplied Firefly master video (720x1280, 8.0s, 24fps),
-  re-encoded for web (1.9 MB, audio stripped for muted inline autoplay). The hero plays it.
-- `assets/media/poster.jpg`, `emblem.png`, `icon-*.png`, `og.jpg`, `seq-01..08.webp` — all
-  regenerated from frames of that video. The emblem is the hound-in-rose from the resolved frame.
-- `assets/media/captures/*.webp` — real screenshots captured from the running `deal-compass`
-  app (publicly reachable routes only).
+| Var | Required | Default |
+|---|---|---|
+| `RESEND_API_KEY` | **yes, to deliver at all** | — (unset ⇒ 503 ⇒ mailto fallback) |
+| `LEAD_TO_EMAIL` | no | `jake@rpvdeals.com` |
+| `LEAD_FROM_EMAIL` | no | `onboarding@resend.dev` (swap for a verified sender) |
 
-**Capture provenance.** Captures were taken from `jmillsrpv-lgtm/deal-compass` running locally.
-Only unauthenticated routes could be reached, so these are real product screens but not the
-signed-in workspace:
-- `cap-dealcompass.webp` — `/lp` live deal-underwriting panel
-- `cap-relay.webp` — `/receptionist` founders pilot
-- `cap-underdog.webp` — `/lp` funnels workshop + sales-psychology panel
-
-**Still placeholder** (needs a signed-in session to capture): the Zero Point OS full-ecosystem
-walkthrough and the O.Sign contract/signing flow.
-
-## Lead capture backend
-
-`api/lead.js` is a Vercel serverless function at `POST /api/lead`. It validates input, drops
-honeypot submissions, and delivers via Resend. To turn it on, set on the Vercel project:
-- `RESEND_API_KEY` (required)
-- `LEAD_FROM_EMAIL` (a sender on a Resend-verified domain; defaults to `onboarding@resend.dev`)
-- `LEAD_TO_EMAIL` (defaults to `jake@rpvdeals.com`)
-
-Until `RESEND_API_KEY` is set the endpoint returns 503 and the browser falls back to the
-pre-filled mail client. It never shows a success message unless delivery was accepted.
-
-## Decisions applied
-
-- **Pricing matches the live app.** The site publishes the three plans the app actually
-  charges: $4.99 O.Sign Standalone, $49.99 Starter, $99.99 Pro. Feature bullets are taken
-  from the app's own plan cards, not invented. Compass Relay is presented as a founders
-  pilot because the app offers it that way, not as a published monthly tier.
-  There is no checkout on this site; plans are chosen after sign-in.
-- **Sign in** links in the header (and mobile nav) point at the Deal Compass app at
-  `https://deal-compass-peach.vercel.app`, opening in a new tab. That URL is stable
-  whether or not the custom domain moves.
+Fields are whitelisted in `ALLOWED`. **Any new form field must be added there**, or it
+is silently dropped from the email — this previously lost the "What are you trying to
+fix?" answer.
 
 ## Outstanding
 
-- **Domain move needs one dashboard action.** `software.rpvdeals.com` is still attached to
-  the `deal-compass` project. This Vercel connector has no remove-domain tool, so it must be
-  detached there first (Vercel > deal-compass > Settings > Domains > remove
-  `software.rpvdeals.com`), after which it can be added to `zero-point-os-launch`. The
-  GoDaddy CNAME already points at Vercel, so no DNS edit is needed for the move. Deal Compass
-  stays reachable at `deal-compass-peach.vercel.app` throughout. Canonical URLs on this site
-  already point at `software.rpvdeals.com`.
-- **Pre-sale purchase flow is not built.** Taking payment, creating accounts and holding
-  Deal Compass access until launch needs a billing decision and a change inside the app
-  (an approval flag or allowlist). Not attempted here.
-- **Two captures still missing** — the Zero Point OS walkthrough and the O.Sign contract
-  flow are behind the app login.
-- **Brand.** The app calls itself `0.OS` / `ZeroPoint OS by RPV`; this site uses the approved
-  `ZERO POINT OS` / stylised `ZERO POINT OS`.
+- `RESEND_API_KEY` is not set, so forms currently fall back to mailto.
+- `software.rpvdeals.com` is attached to the **deal-compass** project. It must be removed
+  there before it can be added here; no DNS change is needed (the CNAME already points
+  at Vercel).
+- Ø.Sign signing-flow and full-platform walkthrough captures still to record.
+- Presale takes no payment. A real pre-sale charge needs a Stripe price plus a
+  "paid, not yet provisioned" flag in the app — deliberately not built.
+- The telephony (Retell) webhook and call logging are unverified; reception is presented
+  as a pilot only.

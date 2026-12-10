@@ -2,12 +2,14 @@
 (function () {
   'use strict';
 
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduced = reducedMQ.matches;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* ---------------------------------------------------------------
-     Opening sequence.
-     Primary: the master Firefly .mp4 (drop it at assets/media/firefly-master.mp4).
-     Fallback: the real frames supplied with the brief, played in source order.
+     Opening sequence — inline, muted, never a blocking splash.
+     Primary: the master Firefly video. Fallback: the real frames
+     extracted from it, played in order. Poster covers both.
      --------------------------------------------------------------- */
   function initOpening() {
     var stage = document.querySelector('[data-cinema]');
@@ -23,7 +25,6 @@
     function showFrame(i) {
       frames.forEach(function (f, n) { f.classList.toggle('on', n === i); });
     }
-
     function stopFrames() { if (timer) { clearInterval(timer); timer = null; } }
 
     function runFrames() {
@@ -47,17 +48,17 @@
     }
 
     if (video) {
-      // If the master video is absent or unplayable, fall back to the frame sequence.
       video.addEventListener('error', runFrames, { once: true });
       video.addEventListener('stalled', runFrames, { once: true });
       if (reduced) {
+        /* Reduced motion: hold the resolved poster frame, no autoplay. */
         video.removeAttribute('autoplay');
-        video.pause();
+        video.removeAttribute('loop');
+        try { video.pause(); } catch (e) {}
       } else {
         var p = video.play();
         if (p && typeof p.catch === 'function') p.catch(runFrames);
       }
-      // No readable data shortly after load -> fall back.
       setTimeout(function () {
         if (!usingFrames && video.readyState === 0) runFrames();
       }, 1800);
@@ -69,14 +70,14 @@
   }
 
   /* ---------------------------------------------------------------
-     Ecosystem compass -> product chapters.
-     Nodes are a real tablist: arrow keys, Home/End, Enter/Space, deep links.
+     Ecosystem navigator -> showcase panels.
+     A real tablist: arrow keys, Home/End, roving tabindex, deep links.
      --------------------------------------------------------------- */
-  function initCompass() {
+  function initNavigator() {
     var list = document.querySelector('[data-tablist]');
     if (!list) return;
 
-    var tabs   = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
     var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
 
     function select(i, focus, push) {
@@ -85,23 +86,23 @@
         var on = n === i;
         t.setAttribute('aria-selected', on ? 'true' : 'false');
         t.setAttribute('tabindex', on ? '0' : '-1');
-        if (panels[n]) {
-          panels[n].hidden = !on;
-          /* Reveal animations are driven by IntersectionObserver, which never
-             fires for content inside a panel that was hidden at observe time.
-             Reveal the newly shown panel's elements directly. */
-          if (on) {
-            Array.prototype.forEach.call(panels[n].querySelectorAll('.rv'), function (el) {
-              el.classList.add('in');
-            });
-            if (panels[n].classList.contains('rv')) panels[n].classList.add('in');
-          }
+        if (!panels[n]) return;
+        panels[n].hidden = !on;
+        /* Reveal animations run on IntersectionObserver, which never fires
+           for content inside a panel that was display:none when observed.
+           Reveal the newly shown panel's contents directly. */
+        if (on) {
+          if (panels[n].classList.contains('rv')) panels[n].classList.add('in');
+          Array.prototype.forEach.call(panels[n].querySelectorAll('.rv'), function (el) {
+            el.style.transitionDelay = '0s';
+            el.classList.add('in');
+          });
         }
       });
       if (focus) tabs[i].focus();
       if (push) {
-        var id = tabs[i].dataset.slug;
-        if (id && history.replaceState) history.replaceState(null, '', '#' + id);
+        var slug = tabs[i].getAttribute('data-slug');
+        if (slug && history.replaceState) history.replaceState(null, '', '#' + slug);
       }
     }
 
@@ -117,12 +118,11 @@
       });
     });
 
-    // Deep link: #deal-compass, #o-sign, #compass-relay, #underdog, #zero-point-os
     function fromHash() {
       var h = (location.hash || '').replace('#', '');
       if (!h) return false;
       for (var i = 0; i < tabs.length; i++) {
-        if (tabs[i].dataset.slug === h) { select(i, false, false); return true; }
+        if (tabs[i].getAttribute('data-slug') === h) { select(i, false, false); return true; }
       }
       return false;
     }
@@ -130,55 +130,147 @@
     if (!fromHash()) select(0, false, false);
     window.addEventListener('hashchange', fromHash);
 
-    // Links elsewhere on the page that target a product chapter.
+    /* Links elsewhere on the page that open a showcase panel. */
     document.addEventListener('click', function (e) {
       var a = e.target.closest ? e.target.closest('a[data-product]') : null;
       if (!a) return;
-      var slug = a.dataset.product;
+      var slug = a.getAttribute('data-product');
       for (var i = 0; i < tabs.length; i++) {
-        if (tabs[i].dataset.slug === slug) { select(i, false, true); break; }
+        if (tabs[i].getAttribute('data-slug') === slug) { select(i, false, true); break; }
       }
     });
   }
 
   /* ---------------------------------------------------------------
-     Reveal on scroll
+     Scroll-triggered reveals, staggered within a group.
      --------------------------------------------------------------- */
   function initReveal() {
-    var items = document.querySelectorAll('.rv');
+    var items = Array.prototype.slice.call(document.querySelectorAll('.rv'));
     if (!items.length) return;
+
     if (reduced || !('IntersectionObserver' in window)) {
       items.forEach(function (el) { el.classList.add('in'); });
       return;
     }
+
+    /* Children of a staggered group come in one after another. */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-stagger]'), function (group) {
+      var kids = Array.prototype.filter.call(group.children, function (c) {
+        return c.classList && c.classList.contains('rv');
+      });
+      kids.forEach(function (el, n) { el.style.transitionDelay = Math.min(n * 90, 450) + 'ms'; });
+    });
+
+    var pending = items.slice();
+
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        if (en.isIntersecting) { reveal(en.target); }
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+
+    function reveal(el) {
+      el.classList.add('in');
+      io.unobserve(el);
+      var i = pending.indexOf(el);
+      if (i > -1) pending.splice(i, 1);
+      if (!pending.length) window.removeEventListener('scroll', onScroll);
+    }
+
+    /* Safety net: a fast flick-scroll can outrun the observer callback and
+       leave content stranded at opacity 0. After scrolling settles, reveal
+       anything that has already reached the viewport regardless. */
+    var sweeping = false;
+    function sweep() {
+      sweeping = false;
+      var h = window.innerHeight || 0;
+      pending.slice().forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.top < h && r.bottom > -h) reveal(el);
+      });
+    }
+    function onScroll() {
+      if (sweeping) return;
+      sweeping = true;
+      requestAnimationFrame(sweep);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+
     items.forEach(function (el) { io.observe(el); });
   }
 
   /* ---------------------------------------------------------------
+     Pointer-reactive surfaces: cursor-tracking glow and a subtle tilt.
+     Skipped entirely for touch and reduced-motion.
+     --------------------------------------------------------------- */
+  function initPointer() {
+    if (reduced || !fine) return;
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('[data-react]'));
+    if (!nodes.length) return;
+
+    nodes.forEach(function (el) {
+      var raf = null, mx = 50, my = 50, rx = 0, ry = 0;
+      var tilts = el.hasAttribute('data-tilt');
+      var max = parseFloat(el.getAttribute('data-tilt')) || 4;
+
+      function paint() {
+        raf = null;
+        el.style.setProperty('--mx', mx + '%');
+        el.style.setProperty('--my', my + '%');
+        if (tilts) {
+          el.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+          el.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+        }
+      }
+
+      el.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        var r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        var px = (e.clientX - r.left) / r.width;
+        var py = (e.clientY - r.top) / r.height;
+        mx = px * 100; my = py * 100;
+        rx = (0.5 - py) * 2 * max;
+        ry = (px - 0.5) * 2 * max;
+        if (tilts) el.classList.add('tilt-on');
+        if (!raf) raf = requestAnimationFrame(paint);
+      });
+
+      el.addEventListener('pointerleave', function () {
+        rx = 0; ry = 0;
+        el.classList.remove('tilt-on');
+        if (!raf) raf = requestAnimationFrame(paint);
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------
      Enquiry forms.
-     No backend is wired yet, so submission composes a real, pre-filled
-     message to the published address. Nothing claims to have been sent.
-     Swap `endpoint` in for a POST target when one exists.
+     POST to /api/lead, which delivers by email. If that is not
+     configured or fails, fall back to a pre-filled mail client.
+     Nothing ever reports success that was not actually accepted.
      --------------------------------------------------------------- */
   function initForms() {
     Array.prototype.forEach.call(document.querySelectorAll('form[data-mailto]'), function (form) {
       var status = form.querySelector('.form-status');
       var submit = form.querySelector('[type="submit"]');
-      var to = form.dataset.mailto;
+      var to = form.getAttribute('data-mailto');
+
+      function say(msg, state) {
+        if (!status) return;
+        status.textContent = msg;
+        if (state) status.setAttribute('data-state', state);
+        else status.removeAttribute('data-state');
+      }
 
       function collect() {
-        var data = { kind: form.dataset.kind || 'enquiry' };
+        var data = { kind: form.getAttribute('data-kind') || 'enquiry' };
         var lines = [];
         Array.prototype.forEach.call(form.elements, function (el) {
           if (!el.name || el.type === 'submit') return;
           data[el.name] = el.value;
-          if (el.name === 'company') return; /* honeypot, not shown to humans */
-          var label = form.querySelector('label[for="' + el.id + '"]');
+          if (el.name === 'company') return; /* honeypot */
+          var label = el.id ? form.querySelector('label[for="' + el.id + '"]') : null;
           lines.push((label ? label.textContent.trim() : el.name) + ': ' + (el.value || '—'));
         });
         return { data: data, lines: lines };
@@ -186,9 +278,9 @@
 
       function mailtoFallback(lines) {
         window.location.href = 'mailto:' + to +
-          '?subject=' + encodeURIComponent(form.dataset.subject || 'Website enquiry') +
+          '?subject=' + encodeURIComponent(form.getAttribute('data-subject') || 'Website enquiry') +
           '&body=' + encodeURIComponent(lines.join('\n'));
-        if (status) status.textContent = 'Opening your email app with this message ready to send to ' + to + '.';
+        say('Opening your email app with this message ready to send to ' + to + '.');
       }
 
       form.addEventListener('submit', function (e) {
@@ -197,7 +289,7 @@
         var c = collect();
 
         if (!window.fetch) { mailtoFallback(c.lines); return; }
-        if (status) status.textContent = 'Sending…';
+        say('Sending…');
         if (submit) submit.disabled = true;
 
         window.fetch('/api/lead', {
@@ -207,7 +299,7 @@
         }).then(function (r) {
           if (r && r.ok) {
             form.reset();
-            if (status) status.textContent = 'Sent. We have your request and will reply to the address you gave.';
+            say('Sent. We have your request and will reply to the address you gave.');
           } else {
             mailtoFallback(c.lines);
           }
@@ -221,15 +313,32 @@
   }
 
   /* ---------------------------------------------------------------
-     Mark current page in nav
+     Presale and plan CTAs preselect the matching option on the
+     early-access form, so the request says which plan they want.
+     --------------------------------------------------------------- */
+  function initPlanPrefill() {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('[data-plan]') : null;
+      if (!a) return;
+      var want = a.getAttribute('data-plan');
+      var sel = document.getElementById('ea-plan');
+      if (!sel) return;
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === want) { sel.selectedIndex = i; break; }
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     Mark the current page in the nav
      --------------------------------------------------------------- */
   function initNav() {
     var here = location.pathname.replace(/\/index\.html$/, '/').replace(/\/$/, '') || '/';
     Array.prototype.forEach.call(document.querySelectorAll('[data-nav] a'), function (a) {
       var href = a.getAttribute('href') || '';
-      if (href.charAt(0) === '#') return;
-      var path = href.replace(/\.html$/, '').replace(/^\./, '').replace(/\/$/, '') || '/';
-      if (path === here || (here === '/' && (href === '/' || href === 'index.html'))) {
+      if (href.charAt(0) === '#' || href.indexOf('#') === 0) return;
+      var path = href.split('#')[0].replace(/\.html$/, '').replace(/^\./, '').replace(/\/$/, '') || '/';
+      if (path === here && !(here === '/' && href.indexOf('#') > -1)) {
         a.setAttribute('aria-current', 'page');
       }
     });
@@ -237,9 +346,11 @@
 
   function boot() {
     initOpening();
-    initCompass();
+    initNavigator();
     initReveal();
+    initPointer();
     initForms();
+    initPlanPrefill();
     initNav();
     document.documentElement.classList.add('js-ready');
   }

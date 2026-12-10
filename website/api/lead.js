@@ -16,7 +16,7 @@ const TO = process.env.LEAD_TO_EMAIL || 'jake@rpvdeals.com';
 const FROM = process.env.LEAD_FROM_EMAIL || 'Zero Point OS <onboarding@resend.dev>';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const ALLOWED = ['name', 'email', 'role', 'organisation', 'focus', 'message', 'stage'];
+const ALLOWED = ['name', 'email', 'role', 'organisation', 'plan', 'focus', 'interest', 'message', 'notes', 'stage'];
 
 function clean(v, max) {
   return String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, max);
