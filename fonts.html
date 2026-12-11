@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Font options — Zero Point OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@400;600;700;800&family=Archivo:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--void:#03070e;--panel:#0a1422;--line:rgba(174,190,205,.12);--cyan:#4fd2ff;--copper:#c87f45;
+--text:#dde8f3;--head:#f4fbff;--muted:#8ba2b8;--muted2:#5d7389;--steel:#aebecd;
+--font:"Inter",system-ui,sans-serif;--disp:var(--font);--label:"JetBrains Mono",monospace;--lsp:.3em;--lupper:uppercase;--lw:500}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--void);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.intro{padding:46px 0 10px;border-bottom:1px solid var(--line)}
+.intro h1{font-size:clamp(1.6rem,4vw,2.4rem);margin:0 0 10px;color:var(--head);letter-spacing:-.025em}
+.intro p{color:var(--muted);max-width:68ch;margin:0 0 8px}
+.opt{padding:40px 0;border-bottom:1px solid var(--line)}
+.tagrow{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-bottom:22px}
+.optid{font-family:var(--label);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#001018;background:var(--cyan);padding:.3rem .62rem;border-radius:999px;font-weight:700}
+.optname{color:var(--head);font-weight:700;font-size:1.04rem}
+.optnote{color:var(--muted2);font-size:.86rem}
+/* ---- the sample, styled only through the variables ---- */
+.demo{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(168deg,rgba(13,26,43,.8),rgba(6,13,24,.92))}
+.d-nav{display:flex;align-items:center;gap:18px;padding:14px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.d-brand{font-family:var(--disp);font-weight:800;color:#eaf6ff;letter-spacing:.01em}
+.d-links{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.d-links a{color:var(--steel);font-size:.92rem;padding:.4rem .8rem;border-radius:8px;text-decoration:none}
+.d-chips{display:flex;gap:6px;padding:10px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.d-chips span{font-family:var(--label);font-size:11px;letter-spacing:.12em;text-transform:var(--lupper);color:var(--steel);border:1px solid var(--line);border-radius:999px;padding:.36rem .74rem}
+.d-body{padding:28px 22px}
+.eyebrow{font-family:var(--label);font-size:11px;letter-spacing:var(--lsp);text-transform:var(--lupper);color:var(--cyan);margin:0 0 12px;font-weight:var(--lw)}
+.wordmark{font-family:var(--disp);font-weight:800;letter-spacing:-.03em;line-height:.95;margin:0;font-size:clamp(2rem,5.4vw,3.3rem);
+background:linear-gradient(176deg,#fff,#cdeafb 48%,#59b1d6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{display:flex;gap:.5em;flex-wrap:wrap;margin:.34rem 0 0;font-size:clamp(.62rem,1.5vw,1rem)}
+.tag .w{font-family:var(--label);font-weight:600;text-transform:uppercase;letter-spacing:.3em;color:#dcecf9}
+.tag .s{color:var(--steel)}
+.grit{font-family:var(--label);font-weight:700;letter-spacing:.26em;text-transform:uppercase;font-size:.8rem;color:var(--copper);margin:14px 0 0}
+h2{font-family:var(--disp);font-size:clamp(1.3rem,3vw,1.9rem);font-weight:700;letter-spacing:-.025em;color:var(--head);margin:30px 0 10px;line-height:1.1}
+.lead{color:var(--muted);margin:0 0 18px;max-width:62ch}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:20px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;background:rgba(3,9,17,.5)}
+.card h3{font-family:var(--disp);font-size:1rem;margin:0 0 8px;color:var(--head);font-weight:650}
+.price{font-family:var(--disp);font-size:1.9rem;font-weight:800;color:#fff;letter-spacing:-.035em;margin:6px 0 2px}
+.price span{font-size:.8rem;font-weight:500;color:var(--muted2);letter-spacing:0}
+.card p{margin:8px 0 0;font-size:.88rem;color:var(--muted)}
+.lab{font-family:var(--label);font-size:10px;letter-spacing:var(--lsp);text-transform:var(--lupper);color:var(--muted2);margin:18px 0 6px;font-weight:var(--lw)}
+.cap{font-family:var(--label);font-size:10.5px;letter-spacing:.1em;text-transform:var(--lupper);color:var(--muted2);margin-top:14px}
+/* ===== OPTIONS ===== */
+#a{--disp:"Inter",sans-serif;--label:"JetBrains Mono",monospace}
+#b{--disp:"Inter",sans-serif;--label:"IBM Plex Mono",monospace;--lsp:.18em}
+#c{--disp:"Space Grotesk",sans-serif;--label:"IBM Plex Mono",monospace;--lsp:.18em}
+#d{--disp:"Sora",sans-serif;--label:"Archivo",sans-serif;--lsp:.14em;--lw:600}
+#e{--disp:"Archivo",sans-serif;--label:"Archivo",sans-serif;--lsp:.12em;--lupper:none;--lw:600}
+#e .d-chips span,#e .eyebrow,#e .lab,#e .cap{text-transform:uppercase}
+#e .tag .w{font-family:"Archivo",sans-serif;letter-spacing:.22em}
+#e .grit{font-family:"Archivo",sans-serif}
+</style>
+</head>
+<body>
+<div class="wrap intro">
+  <h1>Five options, same page</h1>
+  <p>Identical content and layout each time &mdash; only the typefaces change, so what you are comparing is the type and nothing else. Look at the nav row and the small grey labels first: that is where the current set is weakest.</p>
+  <p style="color:var(--muted2);font-size:.88rem">A is exactly what is live now. Tell me a letter and I will apply it in one pass.</p>
+</div>
+<div class="wrap" id="slots"></div>
+<script>
+var OPTS=[
+ ["a","A &mdash; Inter + JetBrains Mono","Live now. Baseline for comparison."],
+ ["b","B &mdash; Inter + IBM Plex Mono","Smallest change. Same headlines; a warmer, less code-editor label face and tighter tracking."],
+ ["c","C &mdash; Space Grotesk + IBM Plex Mono","Headlines get character and a touch of eccentricity. Body stays Inter for readability."],
+ ["d","D &mdash; Sora + Archivo","Rounder, more premium headline. Labels leave mono entirely &mdash; this is the biggest change to the menus."],
+ ["e","E &mdash; Archivo throughout","One family, weights doing the work. Least decorative, most like a serious operating system."]
+];
+var T=document.getElementById('slots');
+OPTS.forEach(function(o){
+  var s=document.createElement('section');
+  s.className='opt'; s.id=o[0];
+  s.innerHTML='<div class="tagrow"><span class="optid">'+o[0]+'</span><span class="optname">'+o[1]+'</span><span class="optnote">'+o[2]+'</span></div>'+
+  '<div class="demo">'+
+    '<div class="d-nav"><span class="d-brand">ZER&#216; POINT &#216;S</span><span class="d-links"><a href="#'+o[0]+'">Products</a><a href="#'+o[0]+'">Pricing</a><a href="#'+o[0]+'">About</a><a href="#'+o[0]+'">Early Access</a></span></div>'+
+    '<div class="d-chips"><span>Products</span><span>The system</span><span>Pricing</span><span>About</span><span>Early Access</span></div>'+
+    '<div class="d-body">'+
+      '<p class="eyebrow">The business operating system</p>'+
+      '<h1 class="wordmark">ZER&#216; POINT &#216;S</h1>'+
+      '<p class="tag"><span class="w">The start</span><span class="s">of</span><span class="s">something</span><span class="w">greater</span></p>'+
+      '<p class="grit">No gurus. Just grit.</p>'+
+      '<h2>The deal you lost wasn’t a bad deal. It was a missed call.</h2>'+
+      '<p class="lead">A motivated seller calls once. If you are under a house, up a ladder or already on the other line, they do not leave a voicemail &mdash; they call the next number on the list.</p>'+
+      '<p class="lab">Founding presale</p>'+
+      '<div class="cards">'+
+        '<div class="card"><h3>&#216;.Sign Standalone</h3><p class="price">$4.99<span> / month</span></p><p>Contracts only. Create, send, sign on a phone.</p></div>'+
+        '<div class="card"><h3>Zero Point Starter</h3><p class="price">$49.99<span> / month</span></p><p>Pages and funnels, the mini-CRM and the deal analyzer.</p></div>'+
+        '<div class="card"><h3>Zero Point Pro</h3><p class="price">$99.99<span> / month</span></p><p>Everything, including the AI receptionist.</p></div>'+
+      '</div>'+
+      '<p class="cap">Screen recording &middot; sample data</p>'+
+    '</div>'+
+  '</div>';
+  T.appendChild(s);
+});
+</script>
+</body>
+</html>

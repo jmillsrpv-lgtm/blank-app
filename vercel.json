@@ -1,0 +1,113 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/assets/media/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(css|js)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/sign/:path*",
+      "destination": "https://zeropointos.vercel.app/sign/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/crm/:path*",
+      "destination": "https://zeropointos.vercel.app/crm/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/crm",
+      "destination": "https://zeropointos.vercel.app/crm",
+      "permanent": false
+    },
+    {
+      "source": "/contracts/:path*",
+      "destination": "https://zeropointos.vercel.app/contracts/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/contracts",
+      "destination": "https://zeropointos.vercel.app/contracts",
+      "permanent": false
+    },
+    {
+      "source": "/receptionist/:path*",
+      "destination": "https://zeropointos.vercel.app/receptionist/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/receptionist",
+      "destination": "https://zeropointos.vercel.app/receptionist",
+      "permanent": false
+    },
+    {
+      "source": "/funnels/:path*",
+      "destination": "https://zeropointos.vercel.app/funnels/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/funnels",
+      "destination": "https://zeropointos.vercel.app/funnels",
+      "permanent": false
+    },
+    {
+      "source": "/map",
+      "destination": "https://zeropointos.vercel.app/map",
+      "permanent": false
+    },
+    {
+      "source": "/login",
+      "destination": "https://zeropointos.vercel.app",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "destination": "https://zeropointos.vercel.app",
+      "permanent": false
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "https://zeropointos.vercel.app/:path*",
+      "permanent": false
+    }
+  ]
+}
