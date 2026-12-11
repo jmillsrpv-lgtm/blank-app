@@ -50,6 +50,21 @@ button{font:inherit;color:inherit}
 /* author-level, so a class with display set cannot outrank the hidden attribute */
 [hidden]{display:none !important}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* Brand zero: a real letter O with the slash drawn in CSS, so the name reads
+   "Zero Point OS" to every reader, crawler and copy-paste, and the slash shows
+   in every browser whatever glyphs the display font carries. */
+.zo{position:relative;display:inline}
+.zo::after{
+  content:"";position:absolute;left:50%;top:52%;
+  width:.085em;height:1.02em;border-radius:.04em;
+  background:currentColor;transform:translate(-50%,-50%) rotate(36deg);
+  pointer-events:none;
+}
+.wordmark .zo{
+  background:linear-gradient(176deg,#fff 0%,#cdeafb 48%,#59b1d6 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.wordmark .zo::after{background:linear-gradient(176deg,#fff 0%,#cdeafb 55%,#8fcde6 100%)}
 .skip{position:absolute;left:-9999px;top:0;z-index:999;background:var(--cyan);color:#001018;padding:.7rem 1.1rem;font-weight:700;border-radius:0 0 8px 0}
 .skip:focus{left:0}
 
