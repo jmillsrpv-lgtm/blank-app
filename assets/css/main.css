@@ -173,6 +173,7 @@ h3{font-size:1.18rem;font-weight:680;margin:0 0 8px;letter-spacing:-.01em}
 .btn-copper:hover{color:#1a0d02;box-shadow:0 12px 46px rgba(200,127,69,.46)}
 /* TEMPORARY: second pay option (Square). Remove after the first Stripe sales. */
 .btn-square{margin-left:10px}
+.presale-cta .btn-square{margin:12px 0 0}
 @media (max-width:620px){.btn-square{margin:10px 0 0}}
 .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 
