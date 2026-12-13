@@ -506,7 +506,24 @@
     });
   }
 
+  /* ------------------------------------------------------------
+     TEMPORARY Square pay option. Remove after the first Stripe sales.
+     To turn it on: paste Jake's real Square payment link below.
+     Until then the "Pay with Square" buttons show on previews only,
+     never on the live site, so nobody hits a dead button.
+     ------------------------------------------------------------ */
+  var SQUARE_PAY_URL = 'SQUARE_LINK_GOES_HERE';
+  function initSquarePay() {
+    var real = /^https:\/\//.test(SQUARE_PAY_URL);
+    var live = /^(zero-point-os-launch\.vercel\.app|zero-point-os-launch-rpv3\.vercel\.app)$/.test(location.hostname);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-square-pay]'), function (a) {
+      if (real) { a.href = SQUARE_PAY_URL; a.hidden = false; return; }
+      if (!live) { a.hidden = false; a.title = 'Preview only: Square link not added yet'; a.addEventListener('click', function (e) { e.preventDefault(); }); }
+    });
+  }
+
   function boot() {
+    initSquarePay();
     initOpening();
     initHeader();
     initNavigator();
