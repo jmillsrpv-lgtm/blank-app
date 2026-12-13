@@ -146,7 +146,7 @@
     var unit = b.unit || 'jobs';
     $('[data-k="bookedlabel"]').textContent = unit + ' booked';
     $('[data-k="saved"]').textContent = money(c[2] * s.ticket);
-    $('[data-k="savedhow"]').textContent = c[2] + ' appointments × ' + money(s.ticket);
+    $('[data-k="savedhow"]').textContent = c[2] + ' ' + unit + ' × ' + money(s.ticket);
 
     var list = CALLS[s.biz] || CALLS.other, out = [], books = [];
     var show = Math.min(c[0], 6);
