@@ -1,4 +1,4 @@
-# Zero.Missed website (working name)
+# Never Miss website (working name, was Zero.Missed)
 
 Standalone site for the business missed-call product. Its own Vercel project: `zero-missed` (team RPV).
 This branch holds only this site; it shares nothing with the Zero Point OS launch site.
