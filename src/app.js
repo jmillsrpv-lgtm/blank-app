@@ -3,7 +3,8 @@
   var B = window.ZM_BUSINESSES, esc = window.ZM_ESC;
   var KEY = 'zm_setup_v1';
   var DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-  var BOOK = ['Google Calendar','Outlook calendar','Apple calendar','Calendly','Square Appointments','Vagaro','Booksy','Acuity','OpenTable','Another booking page'];
+  var PAPER = 'I write it in a notebook', NONE = 'Nothing yet';
+  var BOOK = [PAPER, NONE, 'Google Calendar','Outlook calendar','Apple calendar','Calendly','Square Appointments','Vagaro','Booksy','Acuity','OpenTable','Another booking page'];
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (_) { return null; } }
@@ -14,14 +15,18 @@
 
   // what callers say, per business type (made-up samples)
   var CALLS = {
-    salon: ['Color and cut, first visit','Bridal party of 4','Asked about Sunday walk-ins','Beard trim and line-up','Highlights touch-up','Kids’ cuts for 2'],
-    dental: ['Cracked tooth, in pain','New patient cleaning','Asked if you take Delta Dental','Crown fell off','Teeth whitening','Kid’s first checkup'],
-    restaurant: ['Table for 12, birthday','Catering for 40 people','Asked if you have gluten free','Table for 2, Friday 7 PM','Private room for a party','Asked about Sunday brunch'],
-    law: ['Car wreck, new case','Will and trust question','Divorce consult','Got fired, wants advice','Speeding ticket','Landlord won’t fix leak'],
-    auto: ['Brake job','Check engine light on','Oil change, this week','AC blowing warm','Tire won’t hold air','Inspection sticker'],
-    pets: ['Bath and nails, large dog','Puppy’s first groom','Cat grooming question','Matted coat, needs shave','Nail trim only','Asked about weekend slots'],
+    plumbing: ['Water heater leaking','Toilet won\u2019t stop running','Kitchen sink backed up','Low water pressure','Quote to repipe a house','Outside faucet burst'],
+    hvac: ['AC down, house is hot','Heat pump making noise','New unit quote','Yearly tune-up','Thermostat not working','Vents blowing warm air'],
+    electrical: ['Kitchen outlets dead','Panel upgrade quote','Ceiling fan install','Lights flickering','EV charger install','Breaker keeps tripping'],
+    roofing: ['Storm damage, roof leak','Full roof quote','Missing shingles','Gutter replacement','Insurance inspection','Leak around chimney'],
+    contractor: ['Back porch quote','Bathroom remodel','Kitchen remodel price','Garage addition','Fence and deck','Fix rotten siding'],
+    landscaping: ['Weekly mowing, 1 acre','Spring cleanup','Tree removal quote','Sod for backyard','Flower beds','Leaf pickup'],
     cleaning: ['Move-out deep clean','Weekly clean, 3 bedrooms','Office cleaning quote','After-party cleanup','Carpet stains','Airbnb turnover'],
-    gym: ['Free trial class','Personal trainer price','Asked about kids classes','Cancel or pause membership','Day pass','Group class schedule'],
+    auto: ['Brake job','Check engine light on','Oil change, this week','AC blowing warm','Tire won\u2019t hold air','Inspection sticker'],
+    salon: ['Color and cut, first visit','Bridal party of 4','Asked about Sunday walk-ins','Beard trim and line-up','Highlights touch-up','Kids\u2019 cuts for 2'],
+    dental: ['Cracked tooth, in pain','New patient cleaning','Asked if you take their insurance','Crown fell off','Teeth whitening','Kid\u2019s first checkup'],
+    law: ['Car wreck, new case','Will and trust question','Divorce consult','Got fired, wants advice','New insurance quote','Landlord won\u2019t fix leak'],
+    restaurant: ['Table for 12, birthday','Catering for 40 people','Asked if you have gluten free','Table for 2, Friday 7 PM','Private room for a party','Asked about Sunday brunch'],
     other: ['New customer, needs a callback','Price question','Asked your hours','Wants to book a visit','Follow-up on an order','Asked for a quote']
   };
   var NAMES = ['Dana R.','Marcus T.','Linda K.','Teresa M.','Rob K.','Jenny L.','Priya S.','Chris D.','Andre W.','Mark P.','Keisha B.','Tom H.','Rosa G.','Ben F.','Alicia V.','Jamal C.'];
@@ -56,6 +61,7 @@
       t.addEventListener('click', function () {
         $$('button', bk).forEach(function (x) { x.setAttribute('aria-pressed', String(x === t)); });
         $('#book-link-wrap').hidden = name !== 'Another booking page';
+        $('#addon').hidden = !(name === PAPER || name === NONE);
       });
       bk.appendChild(t);
     });
@@ -69,6 +75,7 @@
     $$('input[name=mode]').forEach(function (r) { r.checked = r.value === s.mode; });
     $$('#book-choices button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.textContent === s.book)); });
     $('#book-link-wrap').hidden = s.book !== 'Another booking page'; $('#s-booklink').value = s.bookLink || '';
+    $('#addon').hidden = !(s.book === PAPER || s.book === NONE); $('#s-addon').checked = !!s.addon;
     $('#s-email').value = s.email || ''; $('#s-cell').value = s.cell || '';
   }
 
@@ -82,14 +89,13 @@
     if (!bizBtn) return bad('Pick what kind of business it is.', $('#biz-choices button'));
     var days = $$('#days button[aria-pressed="true"]').map(function (x) { return x.dataset.day; });
     if (!days.length) return bad('Pick at least one day you’re open.', $('#days button'));
-    if (!bookBtn) return bad('Pick where your appointments go.', $('#book-choices button'));
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return bad('Please type a real email address.', $('#s-email'));
     var b = bizById(bizBtn.dataset.id);
     var s = {
       biz: b.id, name: $('#s-name').value.trim() || b.biz, ticket: Math.max(1, +$('#s-ticket').value || b.ticket),
       days: days, open: $('#s-open').value || '09:00', close: $('#s-close').value || '17:00',
       mode: ($('input[name=mode]:checked') || {}).value || 'after',
-      book: bookBtn.textContent, bookLink: $('#s-booklink').value.trim(), email: email, cell: $('#s-cell').value.trim()
+      book: bookBtn ? bookBtn.textContent : NONE, addon: !!$('#s-addon').checked && !$('#addon').hidden, bookLink: $('#s-booklink').value.trim(), email: email, cell: $('#s-cell').value.trim()
     };
     state = s; save(s);
     st.className = 'status'; st.textContent = 'Saving…';
@@ -97,7 +103,7 @@
       window.ZM_SAVE({
         email: s.email, business_name: s.name, business_type: b.label, phone: s.cell,
         hours: hoursText(s) + ' · ' + (s.mode === 'after' ? 'answer after close' : 'answer when I don’t pick up'),
-        booking_tool: s.book + (s.bookLink ? ' ' + s.bookLink : ''), source: 'owner-screen-setup'
+        booking_tool: s.book + (s.bookLink ? ' ' + s.bookLink : '') + (s.addon ? ' + wants calendar add-on' : ''), source: 'owner-screen-setup'
       }).then(function (ok) { if (ok) window.ZM_TRACK(); });
     }
     st.textContent = '';
@@ -137,6 +143,8 @@
     $('[data-k="caught"]').textContent = c[0];
     $('[data-k="texts"]').textContent = c[1];
     $('[data-k="booked"]').textContent = c[2];
+    var unit = b.unit || 'jobs';
+    $('[data-k="bookedlabel"]').textContent = unit + ' booked';
     $('[data-k="saved"]').textContent = money(c[2] * s.ticket);
     $('[data-k="savedhow"]').textContent = c[2] + ' appointments × ' + money(s.ticket);
 
@@ -159,12 +167,15 @@
     $('#bookings').innerHTML = books.length ? books.map(function (x, j) {
       return '<li><span>' + esc(x[0]) + ' &middot; ' + esc(x[1]) + '</span><em>' + slots[j % slots.length] + '</em></li>';
     }).join('') : '<li><span>No bookings yet</span></li>';
-    $('#book-dest').textContent = 'These go straight to your ' + s.book + (s.bookLink ? ' (' + s.bookLink + ')' : '') + '.';
+    var paper = s.book === PAPER || s.book === NONE;
+    $('#book-dest').textContent = paper
+      ? (s.addon ? 'These go on the simple calendar we keep for you, and we text you each one so you can write it in your notebook.' : 'We text you each one so you can write it in your notebook.')
+      : 'These go straight to your ' + s.book + (s.bookLink ? ' (' + s.bookLink + ')' : '') + '.';
     $('#setup-sum').innerHTML =
       '<dt>Business</dt><dd>' + esc(b.label) + '</dd>' +
       '<dt>Open</dt><dd>' + esc(hoursText(s)) + '</dd>' +
       '<dt>Answers</dt><dd>' + (s.mode === 'after' ? 'After you close' : 'Any time you don’t pick up') + '</dd>' +
-      '<dt>Bookings</dt><dd>' + esc(s.book) + '</dd>' +
+      '<dt>Bookings</dt><dd>' + esc(s.book) + (s.addon ? ' + calendar add-on' : '') + '</dd>' +
       '<dt>Urgent calls</dt><dd>' + esc(s.cell || 'Add your cell') + '</dd>';
   }
 

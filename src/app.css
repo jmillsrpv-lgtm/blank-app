@@ -64,3 +64,6 @@
 .setup-sum dd{margin:0;font-weight:600}
 .call-acts button:disabled{opacity:.45;cursor:not-allowed}
 .app-main section{padding:0}
+.addon{margin-top:14px;background:var(--slip);border-radius:12px;padding:14px 16px}
+.addon-row{display:flex!important;gap:12px;align-items:flex-start;margin:0!important;font-weight:500!important;cursor:pointer}
+.addon-row input{width:20px;height:20px;margin-top:3px;accent-color:var(--stamp);flex:none}

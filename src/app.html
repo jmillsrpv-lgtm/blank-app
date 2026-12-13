@@ -39,7 +39,7 @@
         <legend><span class="step-n">1</span> What kind of business is it?</legend>
         <div class="choice-grid" id="biz-choices"></div>
         <div class="row2">
-          <div><label for="s-name">Business name</label><input id="s-name" name="business_name" autocomplete="organization" placeholder="Kayla's Hair Studio"></div>
+          <div><label for="s-name">Business name</label><input id="s-name" name="business_name" autocomplete="organization" placeholder="Johnson Plumbing"></div>
           <div><label for="s-ticket">About how much is one customer worth?</label>
             <div class="money-in"><span>$</span><input id="s-ticket" name="ticket" type="number" min="1" step="1" inputmode="numeric"></div>
             <p class="hint">Your average sale or job. We use it to show money saved.</p></div>
@@ -61,9 +61,12 @@
       </fieldset>
 
       <fieldset class="step-box">
-        <legend><span class="step-n">3</span> Where do your appointments go?</legend>
-        <p class="hint" style="margin-top:0">When it books someone, it goes here so it shows up with the rest of your day.</p>
+        <legend><span class="step-n">3</span> How do you keep track of jobs and appointments?</legend>
+        <p class="hint" style="margin-top:0">Pick what you use now. A notebook is fine. You can skip this.</p>
         <div class="choice-grid small" id="book-choices"></div>
+        <div id="addon" class="addon" hidden>
+          <label class="addon-row"><input type="checkbox" id="s-addon" name="addon"> <span><b>Add a simple calendar we keep for you.</b> Every job it books goes on it, and we text it to you so you can still write it down. <span class="tag tag-soon">Coming</span></span></label>
+        </div>
         <div id="book-link-wrap" hidden><label for="s-booklink">Link to your booking page</label><input id="s-booklink" name="booking_link" type="url" inputmode="url" placeholder="https://"></div>
       </fieldset>
 
@@ -103,7 +106,7 @@
     <div class="stats">
       <div class="stat-card"><b data-k="caught"></b><span>missed calls caught</span></div>
       <div class="stat-card"><b data-k="texts"></b><span>callers texted back</span></div>
-      <div class="stat-card"><b data-k="booked"></b><span>appointments booked</span></div>
+      <div class="stat-card"><b data-k="booked"></b><span data-k="bookedlabel">jobs booked</span></div>
       <div class="stat-card money"><b data-k="saved"></b><span>money saved</span><small data-k="savedhow"></small></div>
     </div>
 
