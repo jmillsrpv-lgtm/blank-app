@@ -7,25 +7,133 @@
 <title>Zero.Missed — it answers the calls you can&rsquo;t get to</title>
 <meta name="description" content="When you can't get to the phone, Zero.Missed picks up, talks like a real person and writes down what the caller needs. For plumbers, HVAC techs, roofers and other trades.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#03070e">
+<meta name="theme-color" content="#161513">
 <link rel="icon" href="/assets/media/icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/media/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Archivo:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="/assets/css/main.css?v=11">
-<link rel="preload" as="image" href="/assets/media/poster.jpg">
 <style>
+  /* Zero.Missed has its own look: work-truck charcoal and hi-vis yellow,
+     so it reads as a separate product from Zero Point OS. These rules sit on
+     top of the shared stylesheet and override its blue, mint and copper. */
+  :root{
+    --void:#161513;--deep:#1d1c19;--panel:#22211e;--panel-2:#2a2925;
+    --line:rgba(255,204,0,.35);--line-soft:rgba(255,255,255,.12);
+    --cyan:#ffcc00;--cyan-hot:#ffe066;--cyan-deep:#c79f00;
+    --steel:#dcd8cf;--copper:#ff8a1f;--copper-hot:#ffa34d;
+    --text:#ecebe6;--head:#ffffff;--muted:#b3afa6;--muted-2:#8a867d;
+    --radius:6px;--radius-lg:8px;
+    --font:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --disp:"Barlow Condensed","Barlow",system-ui,sans-serif;
+    --mono:"Barlow Condensed","Barlow",system-ui,sans-serif;
+    --hv:#ffcc00;--hv-ink:#161513;
+  }
+  body{background:#161513;font-size:17px}
+  ::selection{background:var(--hv);color:var(--hv-ink)}
+  .field,.lamp{display:none}
+  a{color:var(--hv)}
+  .skip{background:var(--hv);color:var(--hv-ink)}
+  :focus-visible{outline-color:var(--hv)}
+
+  /* type: tall condensed headings, like lettering on a truck door */
+  h1,h2,h3,h4{font-family:var(--disp);text-transform:uppercase;letter-spacing:.005em}
+  h2{font-size:clamp(2.2rem,5.4vw,3.6rem);font-weight:800;line-height:.98}
+  h3{font-size:1.45rem;font-weight:700}
+  .eyebrow,.sec-kicker{font-size:13px;font-weight:700;letter-spacing:.18em;color:var(--hv)}
+  .sec-kicker::before{width:22px;height:4px;background:var(--hv);opacity:1}
+  .sec-kicker-copper{color:var(--hv)}
+  .sec-kicker-copper::before{background:var(--hv)}
+
+  /* buttons: solid yellow, square corners, black text */
+  .btn{border-radius:4px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.95rem}
+  .btn-primary,.nav a.btn-primary,.nav a.btn-primary:hover{background:var(--hv);color:var(--hv-ink);box-shadow:none}
+  .btn-primary:hover{background:#ffd633;color:var(--hv-ink);box-shadow:0 0 0 3px rgba(255,204,0,.25)}
+  .btn-ghost{background:transparent;border:2px solid rgba(255,255,255,.55);color:#fff}
+  .btn-ghost:hover{border-color:var(--hv);color:var(--hv)}
+
+  /* founder bar: a strip of yellow */
+  .pbar{background:var(--hv);border-bottom:0}
+  .pbar span,.pbar b{color:var(--hv-ink)}
+  .pbar .pbar-save{background:var(--hv-ink);color:var(--hv);border-radius:3px}
+  .pbar a{color:var(--hv-ink);font-weight:700}
+  .pbar a:hover{color:#000}
+
+  /* header */
+  .site-header{background:rgba(22,21,19,.94);border-bottom:1px solid rgba(255,255,255,.1)}
+  .brand img{display:none}
+  .brand::before{
+    content:"";width:30px;height:30px;flex:0 0 auto;border-radius:50%;
+    border:4px solid var(--hv);box-shadow:inset 0 0 0 4px #161513,inset 0 0 0 9px var(--hv);
+  }
+  .brand-name{font-family:var(--disp);font-size:1.3rem;letter-spacing:.04em;color:#fff}
+  .nav a{color:#dcd8cf;border-radius:4px}
+  .nav a:hover{color:#fff;background:rgba(255,204,0,.12)}
+
+  /* opening: charcoal with a hazard stripe instead of the Zero Point film */
+  .hero{background:
+      radial-gradient(60% 70% at 85% 30%,rgba(255,204,0,.10),transparent 70%),
+      linear-gradient(180deg,#1d1c19 0%,#161513 100%)}
+  .hero-scrim{display:none}
+  .zm-stripe{
+    position:absolute;left:0;right:0;bottom:0;height:18px;z-index:0;
+    background:repeating-linear-gradient(135deg,var(--hv) 0 22px,#161513 22px 44px);
+  }
+  .wordmark{
+    background:none;-webkit-background-clip:initial;background-clip:initial;
+    color:#fff;filter:none;text-transform:uppercase;letter-spacing:.01em;
+    font-size:clamp(3.2rem,12vw,7.2rem);line-height:.86;
+  }
+  .lockup .tagline{font-family:var(--disp);font-size:clamp(1.3rem,3.4vw,2rem);font-weight:700;color:var(--hv);justify-content:flex-start;white-space:normal;margin-top:.5rem}
+  .lockup .grit,.hero-copy .grit,.grit{color:#fff;text-shadow:none;letter-spacing:.2em;font-weight:700}
+  .hero-copy .open-sub{color:#dcd8cf;text-shadow:none;font-size:1.12rem}
+  .hero-scroll{color:var(--muted)}
+  .hero-scroll::after{background:var(--hv)}
+  @media (max-width:860px){.hero{align-items:center}.hero-copy{padding:40px 0 110px}}
+
+  /* sections alternate charcoal tones, split by a thin yellow rule */
+  main > section + section{border-top:1px solid rgba(255,204,0,.22)}
+  main > section:nth-of-type(even){background:#1d1c19}
+
+  /* panels: flat charcoal plates with a yellow edge on top */
+  .panel,.tier,.stat{
+    background:#22211e;border:1px solid rgba(255,255,255,.1);border-top:4px solid var(--hv);
+    border-radius:6px;box-shadow:none;
+  }
+  .glow::before,.glow::after{display:none}
+  .tier.flag{border-color:rgba(255,255,255,.14);border-top:6px solid var(--hv);box-shadow:none}
+  .tier-flagmark{color:var(--hv-ink);background:var(--hv);display:inline-block;padding:.25rem .6rem;border-radius:3px;font-weight:700}
+  .tier .price{color:#fff;font-family:var(--disp)}
+  .price-save{color:var(--hv-ink);background:var(--hv);border:0;border-radius:3px;font-weight:700}
+
+  .step{background:#22211e;border:1px solid rgba(255,255,255,.1);border-left:4px solid var(--hv);border-radius:4px}
+  .step-n{color:var(--hv);font-size:14px;font-weight:800}
+
+  .chip{border-radius:3px;font-weight:700;letter-spacing:.1em}
+  .chip-live{color:var(--hv-ink);background:var(--hv);border-color:var(--hv)}
+  .chip-road{color:#dcd8cf;background:transparent;border-color:rgba(255,255,255,.35)}
+
   .stat-row{display:grid;gap:16px;margin-top:28px}
   @media (min-width:760px){.stat-row{grid-template-columns:repeat(3,1fr)}}
-  .stat{border:1px solid var(--line-soft);border-radius:12px;padding:20px;background:rgba(3,9,17,.5)}
-  .stat b{display:block;font-family:Sora,Inter,sans-serif;font-size:2.4rem;color:#fff;letter-spacing:-.03em;line-height:1}
-  .stat p{margin:10px 0 0;color:var(--muted);font-size:.93rem}
-  .src{color:var(--muted-2);font-size:.8rem;margin-top:14px}
+  .stat{padding:22px}
+  .stat b{display:block;font-family:var(--disp);font-size:3.4rem;font-weight:800;color:var(--hv);line-height:1}
+  .stat p{margin:10px 0 0;color:var(--muted);font-size:.97rem}
+  .src{color:var(--muted-2);font-size:.85rem;margin-top:14px}
   .src a{color:inherit}
   .two{display:grid;gap:18px}
   @media (min-width:900px){.two{grid-template-columns:1fr 1fr}}
-  .demo-num{font-family:Sora,Inter,sans-serif;font-size:clamp(1.6rem,4vw,2.3rem);color:#fff;letter-spacing:-.02em;margin:10px 0 0}
+  .demo-num{font-family:var(--disp);font-weight:800;font-size:clamp(2rem,5vw,3rem);color:var(--hv);letter-spacing:.02em;margin:10px 0 0}
+
+  /* forms */
+  input,select,textarea{background:#161513;border:1px solid rgba(255,255,255,.22);border-radius:4px}
+  input:focus,select:focus,textarea:focus{border-color:var(--hv);box-shadow:0 0 0 3px rgba(255,204,0,.2)}
+  label{color:#dcd8cf;font-weight:700;letter-spacing:.12em}
+  .form-status{color:var(--hv)}
+
+  footer{background:#0f0e0d;border-top:4px solid var(--hv)}
+  .foot-grid h4{color:var(--hv)}
+  .foot-links a:hover{color:var(--hv)}
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -63,20 +171,7 @@
 <main id="main">
 
   <section class="hero" aria-labelledby="opening-title">
-    <div class="hero-media" data-cinema aria-hidden="true">
-      <video class="hero-video" playsinline muted autoplay preload="auto"
-             poster="/assets/media/poster.jpg">
-        <source src="/assets/media/hero.mp4" type="video/mp4">
-      </video>
-        <img class="seqframe" data-src="/assets/media/seq-01.webp" alt="" decoding="async">
-        <img class="seqframe" data-src="/assets/media/seq-02.webp" alt="" decoding="async">
-        <img class="seqframe" data-src="/assets/media/seq-03.webp" alt="" decoding="async">
-        <img class="seqframe" data-src="/assets/media/seq-04.webp" alt="" decoding="async">
-        <img class="seqframe" data-src="/assets/media/seq-05.webp" alt="" decoding="async">
-        <img class="seqframe" data-src="/assets/media/seq-06.webp" alt="" decoding="async">
-        <img class="seqframe" data-src="/assets/media/seq-07.webp" alt="" decoding="async">
-        <img class="seqframe" data-src="/assets/media/seq-08.webp" alt="" decoding="async">
-    </div>
+    <div class="zm-stripe" aria-hidden="true"></div>
     <div class="hero-scrim" aria-hidden="true"></div>
     <div class="wrap hero-inner">
       <div class="hero-copy">
