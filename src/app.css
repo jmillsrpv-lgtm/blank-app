@@ -63,3 +63,4 @@
 .setup-sum dt{color:var(--muted)}
 .setup-sum dd{margin:0;font-weight:600}
 .call-acts button:disabled{opacity:.45;cursor:not-allowed}
+.app-main section{padding:0}
