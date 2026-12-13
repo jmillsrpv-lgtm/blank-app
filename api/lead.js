@@ -16,7 +16,7 @@ const TO = process.env.LEAD_TO_EMAIL || 'jake@rpvdeals.com';
 const FROM = process.env.LEAD_FROM_EMAIL || 'Zero Point OS <onboarding@resend.dev>';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const ALLOWED = ['name', 'email', 'role', 'organisation', 'plan', 'focus', 'interest', 'message', 'notes', 'stage'];
+const ALLOWED = ['name', 'email', 'role', 'organisation', 'business', 'started', 'ein', 'plan', 'focus', 'interest', 'message', 'notes', 'stage'];
 
 function clean(v, max) {
   return String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, max);
@@ -62,7 +62,9 @@ module.exports = async (req, res) => {
 
   const subject = kind === 'investor'
     ? `Investor enquiry — ${name}`
-    : `Early access request — ${name}`;
+    : kind === 'startup'
+      ? `Startup Program application — ${name}`
+      : `Early access request — ${name}`;
   const html =
     `<h2>${esc(subject)}</h2><table cellpadding="6" style="border-collapse:collapse">` +
     rows.map(([k, v]) =>
