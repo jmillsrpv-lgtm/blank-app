@@ -5,7 +5,7 @@
 <script>document.documentElement.className+=" js";</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zero.Missed — it answers the calls you can&rsquo;t get to</title>
-<meta name="description" content="When you can't get to the phone, Zero.Missed picks up, talks like a real person and writes down what the caller needs. For plumbers, HVAC techs, roofers and other trades.">
+<meta name="description" content="When you can't get to the phone, Zero.Missed picks up, talks like a real person and writes down what the caller needs. For any business that gets phone calls: shops, salons, offices, clinics, restaurants and service companies.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#161513">
 <link rel="icon" href="/assets/media/icon-32.png" sizes="32x32">
@@ -134,6 +134,39 @@
   footer{background:#0f0e0d;border-top:4px solid var(--hv)}
   .foot-grid h4{color:var(--hv)}
   .foot-links a:hover{color:var(--hv)}
+  /* opening: words on the left, the product on the right */
+  .zm-hero{display:grid;gap:44px;align-items:center}
+  @media (min-width:1000px){.zm-hero{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+  .zm-hero .hero-copy{padding-bottom:40px}
+  .zm-app{
+    margin:0;background:#f4f2ec;color:#161513;border-radius:14px;padding:20px;
+    box-shadow:0 0 0 6px #2a2925,0 30px 70px rgba(0,0,0,.45);max-width:470px;width:100%;justify-self:center;
+  }
+  .zm-app-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #ddd8cc}
+  .zm-app-shop{font-family:var(--disp);font-weight:800;font-size:1.15rem;text-transform:uppercase;letter-spacing:.02em}
+  .zm-app-badge{background:#161513;color:var(--hv);font-family:var(--disp);font-weight:700;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;padding:.2rem .55rem;border-radius:3px}
+  .zm-app-head{margin:14px 0 12px;color:#4a463e;font-size:.98rem}
+  .zm-app-head b{color:#161513}
+  .zm-calls{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .zm-call{background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:12px 14px;position:relative}
+  .zm-urgent{border-left:6px solid var(--hv)}
+  .zm-call-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .zm-time{font-family:var(--disp);font-weight:700;color:#6b665c;font-size:.9rem;letter-spacing:.04em}
+  .zm-flag{background:var(--hv);color:#161513;font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;padding:.15rem .45rem;border-radius:3px}
+  .zm-tagx{color:#6b665c;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+  .zm-what{margin:6px 0 2px;color:#161513;font-weight:700;font-size:1rem;line-height:1.3}
+  .zm-who{margin:0;color:#5c574e;font-size:.88rem;max-width:none}
+  .zm-btn{display:inline-block;margin-top:9px;background:#161513;color:#fff;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:.4rem .7rem;border-radius:4px}
+  .zm-app figcaption{margin-top:12px;color:#6b665c;font-size:.8rem}
+  @media (max-width:860px){.zm-hero{padding-top:20px}.zm-app{margin-bottom:60px}}
+
+  /* who it is for */
+  .zm-trades{background:var(--hv);color:#161513;position:relative;z-index:2}
+  .zm-trades .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-top:16px;padding-bottom:16px}
+  .zm-trades span{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+  .zm-trades ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .zm-trades li{font-weight:700;font-size:.98rem}
+  .zm-trades li::before{content:"\2713  ";font-weight:800}
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -156,7 +189,7 @@
       <img src="/assets/media/emblem.png" width="34" height="34" alt="" loading="eager" decoding="async">
       <span>
         <span class="brand-name">ZERO.MISSED</span>
-        <span class="brand-sub">RPV Software</span>
+        <span class="brand-sub">For service businesses</span>
       </span>
     </a>
     <nav class="nav" data-nav aria-label="Primary">
@@ -173,13 +206,12 @@
   <section class="hero" aria-labelledby="opening-title">
     <div class="zm-stripe" aria-hidden="true"></div>
     <div class="hero-scrim" aria-hidden="true"></div>
-    <div class="wrap hero-inner">
+    <div class="wrap hero-inner zm-hero">
       <div class="hero-copy">
-        <p class="eyebrow">For plumbers, HVAC techs, roofers and other trades</p>
+        <p class="eyebrow">For any business that gets phone calls</p>
         <div class="lockup">
           <h1 class="wordmark" id="opening-title">ZERO.MISSED</h1>
           <p class="tagline">It answers the calls you can&rsquo;t.</p>
-          <p class="grit"><span>No gurus.</span> <span>Just grit.</span></p>
         </div>
         <p class="open-sub">When you can&rsquo;t get to the phone, Zero.Missed picks up. It talks like a real person, gets the caller&rsquo;s name, number and what&rsquo;s wrong, and writes it all down for you.</p>
         <div class="cta-row">
@@ -187,9 +219,46 @@
           <a class="btn btn-ghost" href="#signup">Sign up as a founder</a>
         </div>
       </div>
+
+      <!-- what the owner sees in the morning: a sample, not real customers -->
+      <figure class="zm-app" aria-label="Example of what Zero.Missed shows you">
+        <div class="zm-app-top">
+          <span class="zm-app-shop">Kayla&rsquo;s Hair Studio</span>
+          <span class="zm-app-badge">Night Shift</span>
+        </div>
+        <p class="zm-app-head">Last night it answered <b>4 calls</b></p>
+        <ul class="zm-calls">
+          <li class="zm-call zm-urgent">
+            <div class="zm-call-row"><span class="zm-time">9:42 PM</span><span class="zm-flag">Needs you first</span></div>
+            <p class="zm-what">Wedding party of 6 wants hair and makeup</p>
+            <p class="zm-who">Dana R. &middot; Saturday, March 6 &middot; wants a price today</p>
+            <span class="zm-btn">Call back</span>
+          </li>
+          <li class="zm-call">
+            <div class="zm-call-row"><span class="zm-time">10:15 PM</span><span class="zm-tagx">Booking</span></div>
+            <p class="zm-what">Color and cut, first visit</p>
+            <p class="zm-who">Marcus T. &middot; any weekday after 4 PM</p>
+            <span class="zm-btn">Call back</span>
+          </li>
+          <li class="zm-call">
+            <div class="zm-call-row"><span class="zm-time">6:58 AM</span><span class="zm-tagx">Question</span></div>
+            <p class="zm-what">Asked if you take walk-ins on Sunday</p>
+            <p class="zm-who">Linda K. &middot; call back before noon</p>
+            <span class="zm-btn">Call back</span>
+          </li>
+        </ul>
+        <figcaption>Example. The names and calls are made up.</figcaption>
+      </figure>
     </div>
     <a class="hero-scroll" href="#problem"><span>Scroll</span></a>
   </section>
+
+  <div class="zm-trades" aria-label="Built for these businesses">
+    <div class="wrap">
+      <span>Built for</span>
+      <ul><li>Salons and barbers</li><li>Dentists and clinics</li><li>Restaurants</li><li>Law and insurance offices</li><li>Auto shops</li><li>Plumbing and HVAC</li><li>Cleaning services</li><li>Stores</li><li>Any business with a phone</li></ul>
+    </div>
+  </div>
 
   <section id="problem" aria-labelledby="prob-title">
     <div class="lamp lamp-flip" aria-hidden="true"></div>
@@ -236,7 +305,7 @@
         <p class="lead">You keep your phone number. Nothing changes for your customers.</p>
       </div>
       <div class="flow" data-stagger>
-        <div class="step rv"><span class="step-n">01</span><p><strong>A customer calls.</strong> You&rsquo;re on a roof, under a sink or asleep.</p></div>
+        <div class="step rv"><span class="step-n">01</span><p><strong>A customer calls.</strong> You&rsquo;re with another customer, on the road or asleep.</p></div>
         <div class="step rv"><span class="step-n">02</span><p><strong>Zero.Missed answers.</strong> It says your business name and talks like a real person.</p></div>
         <div class="step rv"><span class="step-n">03</span><p><strong>It asks what you&rsquo;d ask.</strong> Name, number, address, what&rsquo;s wrong and how soon they need you.</p></div>
         <div class="step rv"><span class="step-n">04</span><p><strong>It writes it down.</strong> You get a short summary and every word of the call.</p></div>
@@ -262,10 +331,10 @@
             <li><span class="chip chip-live tag">Ready</span><span>Asks for the caller&rsquo;s name, number, address, the problem and how soon they need you</span></li>
             <li><span class="chip chip-live tag">Ready</span><span>Night Shift mode, for after hours</span></li>
             <li><span class="chip chip-live tag">Ready</span><span>All-day backup, for when you don&rsquo;t pick up by the fourth ring</span></li>
-            <li><span class="chip chip-road tag">Coming</span><span>Notices emergencies, like a leak or no heat, and calls your on-call tech</span></li>
+            <li><span class="chip chip-road tag">Coming</span><span>Notices when a call is urgent and calls whoever is on duty</span></li>
             <li><span class="chip chip-road tag">Coming</span><span>Texts you a summary right after each call</span></li>
             <li><span class="chip chip-road tag">Coming</span><span>Texts the caller so they know you got the message</span></li>
-            <li><span class="chip chip-road tag">Coming</span><span>Puts the job on your calendar</span></li>
+            <li><span class="chip chip-road tag">Coming</span><span>Puts the appointment on your calendar</span></li>
             <li><span class="chip chip-road tag">Coming</span><span>Blocks spam and robocalls</span></li>
             <li><span class="chip chip-road tag">Coming</span><span>Talks to callers in Spanish</span></li>
           </ul>
@@ -276,7 +345,7 @@
             <li><span class="chip chip-live tag">Ready</span><span>A list of every call: who called, when, a summary and every word</span></li>
             <li><span class="chip chip-live tag">Ready</span><span>Every caller saved to your customer list</span></li>
             <li><span class="chip chip-live tag">Ready</span><span>Reminders to call people back</span></li>
-            <li><span class="chip chip-road tag">Coming</span><span>The type of job, the address and how urgent it is, on every caller</span></li>
+            <li><span class="chip chip-road tag">Coming</span><span>What each caller wants and how urgent it is, on every caller</span></li>
             <li><span class="chip chip-road tag">Coming</span><span>An email each morning with last night&rsquo;s calls</span></li>
             <li><span class="chip chip-road tag">Coming</span><span>Listen back to any call</span></li>
             <li><span class="chip chip-road tag">Coming</span><span>A count each month of the calls it answered for you</span></li>
@@ -291,7 +360,7 @@
       <div class="panel panel-lg rv glow" data-react>
         <p class="sec-kicker">Try it</p>
         <h2 id="demo-title">Call it yourself.</h2>
-        <p class="lead">Act like a customer with a leak. See if you can trip it up.</p>
+        <p class="lead">Act like a customer who needs something. See if you can trip it up.</p>
         <p class="demo-num">[DEMO NUMBER]</p>
       </div>
     </div>
@@ -330,7 +399,7 @@
         <p class="sec-kicker">Who built this</p>
         <h2 id="f-title">A small startup without the upper hand.</h2>
         <p class="lead">I&rsquo;m Jake. Before this, I tested concrete and asphalt on job sites. I know what it&rsquo;s like when the phone rings and your hands are full.</p>
-        <p class="lead" style="margin-top:14px">We built Zero.Missed for our own business first. Now we want other small shops to have it, so they stop losing jobs to the big guys.</p>
+        <p class="lead" style="margin-top:14px">We built Zero.Missed for our own business first. Now we want other small shops to have it, so they stop losing customers to the big guys.</p>
       </div>
     </div>
   </section>
@@ -359,8 +428,8 @@
             <input id="su-biz" name="business" type="text" autocomplete="organization">
           </div>
           <div class="field-row">
-            <label for="su-role">Your trade</label>
-            <input id="su-role" name="role" type="text" placeholder="Plumbing, HVAC, roofing…">
+            <label for="su-role">Your type of business</label>
+            <input id="su-role" name="role" type="text" placeholder="Salon, dental office, auto shop, restaurant…">
           </div>
           <div class="field-row full">
             <label for="su-plan">What you want</label>
@@ -392,8 +461,6 @@
           <span class="brand-name">ZERO.MISSED</span>
         </a>
         <p style="color:var(--muted);font-size:.9rem;max-width:40ch;margin:0">Zero.Missed answers the calls you can&rsquo;t get to, day or night, and keeps track of every one.</p>
-        <p class="grit" style="margin-top:16px">No gurus. Just grit.</p>
-        <p class="parent-credit">Built by RPV Software (Reservoir Property Ventures).</p>
       </div>
       <div>
         <h4>Product</h4>
