@@ -515,10 +515,10 @@
   var SQUARE_PAY_URL = 'SQUARE_LINK_GOES_HERE';
   function initSquarePay() {
     var real = /^https:\/\//.test(SQUARE_PAY_URL);
-    var live = /^(zero-point-os-launch\.vercel\.app|zero-point-os-launch-rpv3\.vercel\.app)$/.test(location.hostname);
+    var preview = /^zero-point-os-launch-[a-z0-9-]+-rpv3\.vercel\.app$/.test(location.hostname) && location.hostname !== 'zero-point-os-launch-rpv3.vercel.app';
     Array.prototype.forEach.call(document.querySelectorAll('[data-square-pay]'), function (a) {
       if (real) { a.href = SQUARE_PAY_URL; a.hidden = false; return; }
-      if (!live) { a.hidden = false; a.title = 'Preview only: Square link not added yet'; a.addEventListener('click', function (e) { e.preventDefault(); }); }
+      if (preview) { a.hidden = false; a.title = 'Preview only: Square link not added yet'; a.addEventListener('click', function (e) { e.preventDefault(); }); }
     });
   }
 
