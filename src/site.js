@@ -29,7 +29,7 @@ window.ZM_BUSINESSES = [
     asks:'Asked how many people, which day and what services', service:'Hair and makeup, party of 6' },
   { id:'dental', label:'Dental or medical office', biz:'Bright Smile Dental', time:'7:30 PM', who:'Andrea L.', ticket:240, unit:'appointments', urgent:true,
     quote:'\u201cI cracked a tooth at dinner and it really hurts. Can someone see me tomorrow?\u201d',
-    asks:'Asked if it hurts, how bad, and if she\u2019s a patient already', service:'Cracked tooth, in pain' },
+    asks:'Asked if it hurts, how bad, and if they\u2019re already a patient', service:'Cracked tooth, in pain' },
   { id:'law', label:'Law or insurance office', biz:'Hayes Law Group', time:'8:05 PM', who:'Andre W.', ticket:500, unit:'appointments',
     quote:'\u201cI got in a car wreck yesterday and the other driver\u2019s insurance keeps calling me.\u201d',
     asks:'Asked what happened, when, and the best time to call back', service:'Car wreck, new case' },
