@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner screen — {{BRAND}}</title>
+<meta name="description" content="Set up {{BRAND}} for your business and see your owner screen: missed calls caught, texts sent, appointments booked and money saved.">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,500..700,100;1,9..144,500..700,100&display=swap">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/app.css">
+<!--PIXELS-->
+</head>
+<body class="app-body">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"></span>{{BRAND}}</a>
+    <nav class="nav" aria-label="App">
+      <button type="button" class="btn btn-line" data-action="edit" hidden>Change setup</button>
+      <a class="btn" href="/#join">Save my spot</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap app-main">
+
+  <!-- SETUP -->
+  <section id="setup" class="setup" aria-labelledby="setup-h" hidden>
+    <span class="kicker">Set up in 1 minute</span>
+    <h1 id="setup-h" class="app-h1">Tell us about your business.</h1>
+    <p class="lede">We use this to set up how calls get answered. You can change it any time.</p>
+
+    <form id="setup-form" novalidate>
+      <fieldset class="step-box">
+        <legend><span class="step-n">1</span> What kind of business is it?</legend>
+        <div class="choice-grid" id="biz-choices"></div>
+        <div class="row2">
+          <div><label for="s-name">Business name</label><input id="s-name" name="business_name" autocomplete="organization" placeholder="Kayla's Hair Studio"></div>
+          <div><label for="s-ticket">About how much is one customer worth?</label>
+            <div class="money-in"><span>$</span><input id="s-ticket" name="ticket" type="number" min="1" step="1" inputmode="numeric"></div>
+            <p class="hint">Your average sale or job. We use it to show money saved.</p></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="step-box">
+        <legend><span class="step-n">2</span> When are you open?</legend>
+        <div class="days" id="days"></div>
+        <div class="row2">
+          <div><label for="s-open">Opens</label><input id="s-open" name="open" type="time" value="09:00"></div>
+          <div><label for="s-close">Closes</label><input id="s-close" name="close" type="time" value="17:00"></div>
+        </div>
+        <p class="label-like">When should {{BRAND}} answer?</p>
+        <div class="choice-row" role="radiogroup">
+          <label class="pill"><input type="radio" name="mode" value="after" checked> <span>After I close</span></label>
+          <label class="pill"><input type="radio" name="mode" value="backup"> <span>Any time I don&rsquo;t pick up</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="step-box">
+        <legend><span class="step-n">3</span> Where do your appointments go?</legend>
+        <p class="hint" style="margin-top:0">When it books someone, it goes here so it shows up with the rest of your day.</p>
+        <div class="choice-grid small" id="book-choices"></div>
+        <div id="book-link-wrap" hidden><label for="s-booklink">Link to your booking page</label><input id="s-booklink" name="booking_link" type="url" inputmode="url" placeholder="https://"></div>
+      </fieldset>
+
+      <fieldset class="step-box">
+        <legend><span class="step-n">4</span> Where should we reach you?</legend>
+        <div class="row2">
+          <div><label for="s-email">Your email</label><input id="s-email" name="email" type="email" inputmode="email" autocomplete="email" required></div>
+          <div><label for="s-cell">Your cell, for urgent calls</label><input id="s-cell" name="phone" type="tel" inputmode="tel" autocomplete="tel"></div>
+        </div>
+      </fieldset>
+      <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="setup-go">
+        <button class="btn" type="submit">See my owner screen</button>
+        <p class="status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dash" aria-labelledby="dash-h" hidden>
+    <div class="sample-bar" role="note">
+      <b>Sample numbers.</b> Your real calls show up here once your line is connected. Texting callers back and booking them on your calendar are coming soon.
+    </div>
+    <div class="dash-head">
+      <div>
+        <span class="kicker" id="dash-type"></span>
+        <h1 id="dash-h" class="app-h1"></h1>
+        <p class="dash-sub" id="dash-sub"></p>
+      </div>
+      <div class="range" role="group" aria-label="Time range">
+        <button type="button" data-range="1">Last night</button>
+        <button type="button" data-range="7" aria-pressed="true">This week</button>
+        <button type="button" data-range="30">This month</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card"><b data-k="caught"></b><span>missed calls caught</span></div>
+      <div class="stat-card"><b data-k="texts"></b><span>callers texted back</span></div>
+      <div class="stat-card"><b data-k="booked"></b><span>appointments booked</span></div>
+      <div class="stat-card money"><b data-k="saved"></b><span>money saved</span><small data-k="savedhow"></small></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="panel-box">
+        <div class="panel-top"><h2 class="panel-h">Calls it answered</h2><span class="hint" id="calls-count"></span></div>
+        <ul class="calls" id="calls"></ul>
+      </div>
+      <div class="side">
+        <div class="panel-box">
+          <h2 class="panel-h">Booked</h2>
+          <p class="hint" id="book-dest"></p>
+          <ul class="bookings" id="bookings"></ul>
+        </div>
+        <div class="panel-box">
+          <h2 class="panel-h">Your setup</h2>
+          <dl class="setup-sum" id="setup-sum"></dl>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="/site.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
