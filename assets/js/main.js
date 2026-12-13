@@ -29,6 +29,9 @@
     function runFrames() {
       if (usingFrames || !frames.length) return;
       usingFrames = true;
+      frames.forEach(function (f) {
+        if (!f.getAttribute('src') && f.dataset.src) f.src = f.dataset.src;
+      });
       if (video) video.style.display = 'none';
       if (playBtn) playBtn.hidden = true;
       stopFrames();
@@ -36,9 +39,47 @@
       idx = 0; showFrame(0);
       timer = setInterval(function () {
         idx += 1;
-        if (idx >= frames.length) { idx = 0; }
+        if (idx >= frames.length - 1) { idx = frames.length - 1; stopFrames(); }
         showFrame(idx);
       }, 1100);
+    }
+
+    /* After the opening plays once, hold on its last frame and turn the
+       compass dial slowly. The dial is a crop of that exact last frame,
+       laid over the video at the same spot, so the hand-off is seamless. */
+    var DIAL = { src: '/assets/media/hero-dial.webp', w: 720, h: 1280, cx: 357, cy: 556, r: 230 };
+    var dial = null;
+    function placeDial() {
+      if (!dial || !video) return;
+      var W = stage.clientWidth, H = stage.clientHeight;
+      if (!W || !H) return;
+      var k = Math.max(W / DIAL.w, H / DIAL.h);
+      var pos = (getComputedStyle(video).objectPosition || '50% 50%').split(' ');
+      var px = parseFloat(pos[0]) / 100, py = parseFloat(pos[1] || pos[0]) / 100;
+      if (isNaN(px)) px = 0.5; if (isNaN(py)) py = 0.5;
+      var ox = (W - DIAL.w * k) * px, oy = (H - DIAL.h * k) * py;
+      var d = DIAL.r * 2 * k;
+      dial.style.width = d + 'px';
+      dial.style.height = d + 'px';
+      dial.style.left = (ox + (DIAL.cx - DIAL.r) * k) + 'px';
+      dial.style.top = (oy + (DIAL.cy - DIAL.r) * k) + 'px';
+    }
+    function holdOnCompass() {
+      if (dial || usingFrames || reduced) return;
+      dial = document.createElement('div');
+      dial.className = 'hero-dial';
+      dial.setAttribute('aria-hidden', 'true');
+      var img = new Image();
+      img.alt = '';
+      img.decoding = 'async';
+      img.onload = function () {
+        placeDial();
+        requestAnimationFrame(function () { dial.classList.add('on'); });
+      };
+      img.src = DIAL.src;
+      dial.appendChild(img);
+      stage.appendChild(dial);
+      window.addEventListener('resize', placeDial, { passive: true });
     }
 
     function offerPlay() {
@@ -63,6 +104,10 @@
     }
 
     if (!video) { runFrames(); return; }
+
+    video.loop = false;
+    video.removeAttribute('loop');
+    video.addEventListener('ended', holdOnCompass);
 
     /* Fall back only on a real failure, never on a slow connection:
        the poster covers the wait. */
@@ -90,7 +135,7 @@
     if (playBtn) {
       playBtn.addEventListener('click', function () {
         playBtn.hidden = true;
-        video.loop = true;
+        video.loop = false;
         try { video.currentTime = 0; } catch (e) {}
         var p = video.play();
         if (p && typeof p.catch === 'function') p['catch'](function () { runFrames(); });
