@@ -62,3 +62,4 @@
 .setup-sum{margin:12px 0 0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:.95rem}
 .setup-sum dt{color:var(--muted)}
 .setup-sum dd{margin:0;font-weight:600}
+.call-acts button:disabled{opacity:.45;cursor:not-allowed}

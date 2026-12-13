@@ -1,4 +1,5 @@
 /* {{BRAND}} — its own look: paper, ink and the old pink "While you were out" phone slip. */
+[hidden]{display:none!important}
 :root{
   --paper:#f5f0e6; --paper-2:#ece5d6; --ink:#1b1f1d; --ink-2:#3c423f; --muted:#666c68;
   --slip:#f8d3c8; --slip-line:#e6a998; --stamp:#d4372a; --stamp-dk:#a8261c; --go:#256b4a; --go-bg:#d9eadf;
@@ -52,18 +53,19 @@ p{margin:0}
 .capture input{flex:1 1 240px;min-height:52px;border-radius:999px;border:2px solid var(--ink);background:#fffdf8;padding:0 1.2rem;font:500 1rem var(--sans);color:var(--ink)}
 .capture input::placeholder{color:#8a8f8b}
 .fine{margin-top:12px;font-size:.92rem;color:var(--muted)}
-.status{margin-top:10px;font-weight:700;min-height:1.5em}
+.status{margin-top:8px;font-weight:700}
+.status:empty{margin:0}
 .status.ok{color:var(--go)}.status.bad{color:var(--stamp-dk)}
 .hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
 
 /* the slips */
-.slips{position:relative;min-height:470px;max-width:440px;margin:0 auto;width:100%}
+.slips{position:relative;min-height:560px;max-width:440px;margin:0 auto;width:100%}
 .slip{position:absolute;left:0;right:0;background:var(--slip);border-radius:6px;padding:18px 20px 16px;
   box-shadow:0 1px 0 rgba(0,0,0,.06),0 18px 40px rgba(60,30,20,.16);
   background-image:repeating-linear-gradient(180deg,transparent 0 33px,var(--slip-line) 33px 34px);background-position:0 58px}
 .slip:nth-child(1){top:0;transform:rotate(-4deg)}
-.slip:nth-child(2){top:120px;transform:rotate(2.5deg)}
-.slip:nth-child(3){top:250px;transform:rotate(-1deg)}
+.slip:nth-child(2){top:172px;transform:rotate(2deg)}
+.slip:nth-child(3){top:344px;transform:rotate(-1.5deg)}
 .slip-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:8px}
 .slip-head b{font:800 .95rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}
 .slip-head span{font:600 .8rem/1 var(--sans);color:var(--ink-2)}
@@ -72,7 +74,7 @@ p{margin:0}
 .slip-line small{font:600 .72rem/1 var(--sans);color:var(--ink-2);letter-spacing:.08em;text-transform:uppercase;margin-right:6px}
 .stamp{position:absolute;right:14px;bottom:12px;transform:rotate(-9deg);border:3px solid var(--stamp);color:var(--stamp);font:800 .9rem/1 var(--sans);letter-spacing:.14em;padding:.35rem .5rem;border-radius:4px;background:rgba(248,211,200,.6)}
 .slip-note{position:absolute;left:0;right:0;bottom:-8px;text-align:center;font-size:.82rem;color:var(--muted)}
-@media (max-width:520px){.slips{min-height:500px}.slip:nth-child(2){top:135px}.slip:nth-child(3){top:270px}.slip-line{font-size:1.3rem}}
+@media (max-width:520px){.slips{min-height:580px}.slip:nth-child(2){top:180px}.slip:nth-child(3){top:360px}.slip-line{font-size:1.3rem}}
 
 /* business ticker */
 .ticker{background:var(--ink);color:var(--paper);overflow:hidden;border-block:1px solid var(--ink)}

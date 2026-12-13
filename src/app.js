@@ -15,10 +15,10 @@
   // what callers say, per business type (made-up samples)
   var CALLS = {
     salon: ['Color and cut, first visit','Bridal party of 4','Asked about Sunday walk-ins','Beard trim and line-up','Highlights touch-up','Kids’ cuts for 2'],
-    dental: ['Cracked tooth, in pain','New patient cleaning','Asked if you take Delta Dental','Crown fell off','Teeth whitening price','Kid’s first checkup'],
+    dental: ['Cracked tooth, in pain','New patient cleaning','Asked if you take Delta Dental','Crown fell off','Teeth whitening','Kid’s first checkup'],
     restaurant: ['Table for 12, birthday','Catering for 40 people','Asked if you have gluten free','Table for 2, Friday 7 PM','Private room for a party','Asked about Sunday brunch'],
     law: ['Car wreck, new case','Will and trust question','Divorce consult','Got fired, wants advice','Speeding ticket','Landlord won’t fix leak'],
-    auto: ['Brake job quote','Check engine light on','Oil change, this week','AC blowing warm','Tire won’t hold air','Inspection sticker'],
+    auto: ['Brake job','Check engine light on','Oil change, this week','AC blowing warm','Tire won’t hold air','Inspection sticker'],
     pets: ['Bath and nails, large dog','Puppy’s first groom','Cat grooming question','Matted coat, needs shave','Nail trim only','Asked about weekend slots'],
     cleaning: ['Move-out deep clean','Weekly clean, 3 bedrooms','Office cleaning quote','After-party cleanup','Carpet stains','Airbnb turnover'],
     gym: ['Free trial class','Personal trainer price','Asked about kids classes','Cancel or pause membership','Day pass','Group class schedule'],
