@@ -372,7 +372,7 @@
 
       function mailtoFallback(lines) {
         window.location.href = 'mailto:' + to +
-          '?subject=' + encodeURIComponent(form.getAttribute('data-subject') || 'Website enquiry') +
+          '?subject=' + encodeURIComponent(form.getAttribute('data-subject') || 'Website inquiry') +
           '&body=' + encodeURIComponent(lines.join('\n'));
         say('Opening your email app with this message ready to send to ' + to + '.');
       }
