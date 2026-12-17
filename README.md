@@ -25,7 +25,7 @@ upcoming tooling reaching Pro first — never as a shipping product.
 
 | Plan | Price | Scope |
 |---|---|---|
-| Ø.Sign Standalone | $4.99/mo | Contract creation, e-signing, PDF & audit trail. Badge: *Agentic Pro upgrade launching soon.* |
+| Ø.Sign Standalone | $19.99/mo | Contract creation, e-signing, PDF & audit trail. Badge: *Agentic Pro upgrade launching soon.* |
 | Zero Point Starter | $49.99/mo | Ø.Sign + Ø.HQ pages & funnels, mini-CRM, core real estate tools |
 | Zero Point Pro | $99.99/mo | Everything in Starter + AI phone receptionist, automation workflows, priority access to Ø.Sign Pro and upcoming Deal Compass tools |
 
