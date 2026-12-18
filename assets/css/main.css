@@ -642,7 +642,7 @@ section{padding:86px 0;position:relative}
    PRICING — strictly three tiers
    ============================================================ */
 .tiers{display:grid;gap:16px}
-@media (min-width:720px){.tiers{grid-template-columns:repeat(3,1fr);align-items:stretch}}
+@media (min-width:720px){.tiers{grid-template-columns:repeat(3,1fr);align-items:stretch}.tiers.tiers-two{grid-template-columns:2fr 1fr}}
 .tier{
   border:1px solid var(--line-soft);border-radius:var(--radius);padding:26px;
   background:linear-gradient(168deg,rgba(13,26,43,.86),rgba(6,13,24,.92));
