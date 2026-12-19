@@ -1,4 +1,4 @@
-const menu = document.querySelector('.dock button')
+const menu = document.querySelector('.dock [aria-controls]')
 function expand(open) {
   menu.setAttribute('aria-expanded',open)
 }
@@ -10,6 +10,11 @@ document.addEventListener('keydown', e => {
   }
 })
 document.addEventListener('click',e=>{if(!menu.contains(e.target)) expand(false)})
+document.querySelector('.dock').addEventListener('focusout', event => {
+  if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) expand(false)
+})
+window.addEventListener('pageshow', () => expand(false))
+matchMedia('(max-width:1100px)').addEventListener('change', () => expand(false))
 const plan = document.querySelector('#ea-plan')
 const requested = new URLSearchParams(location.search).get('plan')
 if(plan && [...plan.options].some(o=>o.value===requested)) plan.value=requested
@@ -48,7 +53,7 @@ theme.addEventListener('click', () => {
   try { localStorage.setItem('zp-theme', next) } catch {}
 })
 window.addEventListener('pageshow', () => {
-  try { document.documentElement.dataset.theme = localStorage.getItem('zp-theme') || 'light' } catch {}
+  try { document.documentElement.dataset.theme = localStorage.getItem('zp-theme') || 'dark' } catch {}
   syncTheme()
 })
 
