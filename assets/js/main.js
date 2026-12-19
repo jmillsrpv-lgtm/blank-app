@@ -196,7 +196,7 @@
       if (focus) tabs[i].focus();
       if (push) {
         var slug = tabs[i].getAttribute('data-slug');
-        if (slug && history.replaceState) history.replaceState(null, '', '#' + slug);
+        if (slug && history.pushState) history.pushState(null, '', '#' + slug);
       }
     }
 
@@ -214,7 +214,7 @@
 
     function fromHash() {
       var h = (location.hash || '').replace('#', '');
-      if (!h) return false;
+      if (!h) { select(0,false,false); return true; }
       for (var i = 0; i < tabs.length; i++) {
         if (tabs[i].getAttribute('data-slug') === h) { select(i, false, false); return true; }
       }
