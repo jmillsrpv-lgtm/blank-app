@@ -192,3 +192,8 @@ html{scroll-padding-bottom:108px}
 
 /* Home: the second compass in the tour must not share the hero's transition name. */
 .index .mini img{view-transition-name:none}
+/* Tour compass: give it the left half of the grid so it shows at full size. */
+.nav-grid .mini{display:block}
+.nav-grid .mini img{width:min(100%,420px);display:block;filter:drop-shadow(-10px 22px 18px #15376c36)}
+[data-theme=dark] .nav-grid .mini img{filter:drop-shadow(-10px 22px 22px #0007) drop-shadow(0 0 22px #1673ff44)}
+@media (min-width:1000px){.nav-grid .mini{grid-column:1 / span 6}}
