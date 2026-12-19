@@ -189,3 +189,6 @@ html{scroll-padding-bottom:108px}
 [data-theme=dark] .dock{border-color:#88bcff45;box-shadow:inset 0 1px 0 #bbdbff14,0 15px 48px #010917aa}
 [data-theme=dark] .pbar{background:#081325}
 .dock :focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+
+/* Home: the second compass in the tour must not share the hero's transition name. */
+.index .mini img{view-transition-name:none}
