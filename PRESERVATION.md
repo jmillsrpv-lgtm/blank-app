@@ -3,9 +3,9 @@ Launch baseline 634d291, deploy/zp-launch-site, verified against zero-point-os-l
 Section map
 - / retains opening copy and CTAs. Replace old dog sequence.
 - /products contains the three existing keyboard tabs and all five images and two clips.
-- /how-it-works contains the subscription comparison, system overview and organization benefits.
+- /how-it-works contains the subscription comparison, system overview organization benefits and founder story.
 - /founders-club contains member benefits, pricing preview, checkout and startup program.
-- /about retains contact and adds founder and investor sections.
+- /about retains contact and investor section.
 - /pricing retains all plans. /early-access retains plan selection and lead form.
 - Preserve legacy hash visits via redirects.
 
