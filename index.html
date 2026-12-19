@@ -3,7 +3,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<script>document.documentElement.className+=" js";</script>
+<script>document.documentElement.className+=" js";
+try { if(localStorage.getItem("zp-theme")==="dark") document.documentElement.dataset.theme="dark" } catch {}</script>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <title>Zero Point OS — one subscription to answer seller calls, price deals and send contracts</title>
 <meta content="Stop paying for six subscriptions that don’t talk to each other. One system for real estate investors: answer seller calls you miss, keep track of every seller, see what to offer and get contracts signed. No gurus. Just grit." name="description"/>
@@ -35,7 +36,7 @@
   "@type":"Organization",
   "name":"RPV Software",
   "url":"https://zero-point-os-launch.vercel.app/",
-  "logo":"https://zero-point-os-launch.vercel.app/assets/media/dial.svg",
+  "logo":"https://zero-point-os-launch.vercel.app/assets/media/dial.svg?v=2",
   "parentOrganization":{"@type":"Organization","name":"Reservoir Property Ventures LLC"},
   "email":"jake@rpvdeals.com",
   "founder":{"@type":"Person","name":"Jake Mills"},
@@ -48,7 +49,7 @@
 }
 </script>
 <script defer="" src="/_vercel/insights/script.js"></script>
-<script>const legacy={"products": "/products#products", "navigator": "/products", "organized": "/how-it-works#organized", "founders-club": "/founders-club#founders-club", "pricing-preview": "/founders-club#pricing-preview", "startup": "/founders-club#startup", "early-access": "/early-access#early-access", "founder": "/how-it-works#founder", "investors": "/about#investors", "zero-point-os": "/products#zero-point-os", "o-sign": "/products#o-sign", "o-hq": "/products#o-hq"};const target=legacy[location.hash.slice(1)];if(typeof target==="string")location.replace(target.replace(/#.*/, "")+location.search+(target.includes("#")?"#"+target.split("#")[1]:""))</script><link href="/assets/media/dial.svg" rel="icon"/><link href="/assets/css/arctic.css" rel="stylesheet"/><script defer="" src="/assets/js/arctic.js"></script></head>
+<script>const legacy={"products": "/products#products", "navigator": "/products", "organized": "/how-it-works#organized", "founders-club": "/founders-club#founders-club", "pricing-preview": "/founders-club#pricing-preview", "startup": "/founders-club#startup", "early-access": "/early-access#early-access", "founder": "/how-it-works#founder", "investors": "/about#investors", "zero-point-os": "/products#zero-point-os", "o-sign": "/products#o-sign", "o-hq": "/products#o-hq"};const target=legacy[location.hash.slice(1)];if(typeof target==="string")location.replace(target.replace(/#.*/, "")+location.search+(target.includes("#")?"#"+target.split("#")[1]:""))</script><link href="/assets/media/dial.svg?v=2" rel="icon"/><link href="/assets/css/arctic.css" rel="stylesheet"/><script defer="" src="/assets/js/arctic.js"></script></head>
 <body class="index">
 <a class="skip" href="#main">Skip to content</a>
 <div aria-hidden="true" class="field"></div>
@@ -60,7 +61,13 @@
 <a href="/founders-club#pricing-preview">See what you get →</a>
 </div>
 </div>
-<header class="dock" data-nav=""><a class="identity" href="/"><img alt="" src="/assets/media/dial.svg"/>ZERØ POINT ØS</a><button aria-controls="links" aria-expanded="false">Menu</button><nav aria-label="Primary" id="links"><a href="/">Home</a><a href="/products">Products</a><a href="/how-it-works">How It Works</a><a href="/founders-club">Founders Club</a><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/login">Sign In →</a></nav><a class="access" href="/early-access">Early Access →</a></header>
+<header class="dock" data-nav=""><a class="identity" href="/"><img alt="" src="/assets/media/dial.svg?v=2"/>ZERØ POINT ØS</a><button aria-controls="links" aria-expanded="false">Menu</button><nav aria-label="Primary" id="links"><a href="/">Home</a><a href="/products">Products</a><a href="/how-it-works">How It Works</a><a href="/founders-club">Founders Club</a><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/login">Sign In →</a></nav>
+<button class="theme" type="button" aria-label="Dark mode" aria-pressed="false">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path class="moon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>
+<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+</svg></button>
+<a class="access" href="/early-access">Early Access →</a></header>
 <main id="main"><section aria-labelledby="opening-title" class="opening">
 
 
@@ -81,13 +88,16 @@
 </div>
 
 
-<a aria-label="Explore Zero.HQ demonstrations" class="scene" href="/products#o-hq"><div class="orbit"></div><img alt="" fetchpriority="high" src="/assets/media/dial.svg"/><span>Explore products →</span></a></section></main>
+<div class="instrument"><a aria-label="Explore Zero.HQ demonstrations" class="scene" href="/products#o-hq"><div class="orbit"></div><img alt="" fetchpriority="high" src="/assets/media/dial.svg?v=2"/><span>Explore products →</span></a>
+<button class="motion" type="button" aria-label="Pause compass rotation" hidden>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="pause" d="M4 2h3v12H4zM9 2h3v12H9z"/><path class="play" d="M4 2l9 6-9 6Z"/></svg>
+</button></div></section></main>
 <footer>
 <div class="wrap">
 <div class="foot-grid">
 <div>
 <a class="brand" href="/" style="margin-bottom:14px">
-<img alt="" decoding="async" height="34" src="/assets/media/dial.svg" width="34"/>
+<img alt="" decoding="async" height="34" src="/assets/media/dial.svg?v=2" width="34"/>
 <span class="brand-name">ZER<span class="zo">O</span> POINT <span class="zo">O</span>S</span>
 </a>
 <p style="color:var(--muted);font-size:.9rem;max-width:40ch;margin:0">Contracts, seller web pages, a seller list and deal tools in one system — built by investors, for investors.</p>
