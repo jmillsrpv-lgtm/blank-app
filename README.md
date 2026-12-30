@@ -1,23 +1,23 @@
-# ZeroLost OS
+# Never Miss
 
-Guided pilot for local businesses. See [ANTIGRAVITY.md](ANTIGRAVITY.md) for deployment, integration gates and milestones. This branch is independent of blank-app/main. Push only to claude/never-miss-product.
+This work targets claude/never-miss-product. The main branch contains an unrelated application. The five ZeroLost milestones remain in the branch. Use brand.json for the customer-facing name.
 
-## Local checks
+## Verify
 
-Node 22 or 24. Run `npm ci`, `npm test` and `npm run build`. The PostgreSQL checks use disposable PGlite, never a production database. Serve dist via a local static server for /index.html and /app.html. Use Vercel for clean routes and server functions.
+On Node 22 or 24, run `npm ci`, `npm test` and `npm run build`. Tests include disposable PostgreSQL via PGlite and use simulated service responses. Use Vercel for server functions and clean URLs. Keep preview storage and credentials separate from production. Before handling real data, isolate the production store and restrict preview secrets to trusted branches.
 
-- / — industry examples and guided pilot requests
-- /app — sample owner experience. /app#k=… is private and reads live records.
-- /setup — operator form, creates external resources when configured
-- /policy — draft pilot terms for review
+## Guided pilot
 
-## Release checklist
+- / shows fictional industry examples. /app and /inbox?demo show sample workflows.
+- /api/signup writes requests to private Vercel Blob with BLOB_READ_WRITE_TOKEN. Check /operator for requests. Set a random NM_ADMIN_PASSWORD of 20 or more characters, scoped per environment. A successful request means saved. Optional email needs RESEND_API_KEY, NM_EMAIL_FROM and PILOT_EMAIL.
+- Set NM_PUBLIC_URL to the HTTPS origin without a trailing slash. Configure a dedicated Retell agent and number, RETELL_API_KEY and, when different, RETELL_WEBHOOK_SECRET. Confirm consent and the greeting with the owner before connecting calls. Set the agent webhook to /api/pilot-hook for call_analyzed. Use /operator to verify the existing agent and number. It does not buy numbers. Confirm the owner address independently.
+- Save the private /inbox#k=… link once and deliver it securely only to the verified owner. To revoke access remove the corresponding private owners record. A missing link requires operator intervention. Private inboxes are separate from the advanced PostgreSQL dashboard.
+- Place an approved test call. Verify a single callback for the correct business, email delivery with a verified sender, handled and reopened state, and rejection by an unrelated inbox. Validate privacy, retention and consent before inviting real callers. Keep keys and customer data out of code and logs.
 
-1. Apply migrations to a separate staging database in handoff order. The old marketing signup function is an existing dependency. Check row-level permissions and provider quotas.
-2. Submit a test signup. Verify the saved lead and email alert. Complete privacy review and consent setup.
-3. Provision a test business. Confirm an inbound call reaches that owner alone. Confirm the callback, alert, transcript and usage cost match Retell.
-4. Approve and restore a weekend closure in Riley. Verify the greeting by calling the actual number before and after the scheduled window. Check cron logs.
-5. With test Stripe accounts, verify invoice email, matched payments, reminder suppression, STOP, disputes and billing portal access before enabling any real messaging or checkout.
-6. Review logs after release. Disable SMS_ENABLED and BILLING_ENABLED and redeploy to suspend outbound billing functions. Pause the scheduler and restore any active away greeting in Retell if rolling back. The schema extensions retain old records.
+## Advanced owner features
 
-Do not put secrets, private owner links or customer samples in commits.
+The historical SQL lives under supabase/migrations. Apply the five migrations in tests/postgres.mjs order to a separate PostgreSQL environment with pgcrypto, the extensions schema and the referenced roles. Review grants and use a restricted role. Set NM_DATABASE_URL to a PostgreSQL URI without query parameters. Provide NM_CA_PEM if needed for TLS. Configure NM_SERVER_SECRET and the matching hash in nm_secrets. No hosted Supabase API is required.
+
+Keep NM_ADVANCED_SETUP, NM_ALLOW_NUMBER_PURCHASE, SMS_ENABLED and BILLING_ENABLED off until individually reviewed. vercel.worker.json contains optional scheduler configuration. Test worker authorization, away greeting restoration, reminders, opt-outs, invoice reconciliation, disputes and subscription cancellation with test accounts before enabling external actions. No automatic migration of pilot inboxes into advanced dashboards occurs.
+
+Deploy only to an eligible hosting plan for business use. Verify the production origin and confirm the current deployment before promotion. Roll back by restoring the prior deployment, stopping any workers and restoring active away greetings. Keep all existing records.

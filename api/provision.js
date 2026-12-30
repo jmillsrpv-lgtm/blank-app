@@ -10,21 +10,22 @@ module.exports = async (req, res) => {
     return res.status(405).json({ ok: false });
   }
   const admin = process.env.NM_ADMIN_PASSWORD;
-  if (!admin || !safeEqual(bearer(req), admin))
+  if (!admin || admin.length<20 || !safeEqual(bearer(req), admin))
     return res.status(401).json({ ok: false, error: "Wrong password." });
   const missing = [
     "RETELL_API_KEY",
     "NM_SERVER_SECRET",
     "NM_PUBLIC_URL",
-    "SUPABASE_URL",
-    "SUPABASE_PUBLISHABLE_KEY",
+    "NM_DATABASE_URL",
   ].filter((k) => !process.env[k]);
   if (missing.length)
     return res
       .status(503)
       .json({ ok: false, error: `Not connected yet: ${missing.join(", ")}` });
 
+  if(process.env.NM_ADVANCED_SETUP!=="true")return res.status(503).json({ok:false,error:"Advanced provisioning disabled."});
   const b = body(req) || {};
+  if(b.buy_number && process.env.NM_ALLOW_NUMBER_PURCHASE!=="true")return res.status(403).json({ok:false,error:"Number purchases are disabled."});
   const biz = {
     name: clean(b.name, 120),
     business_type: clean(b.business_type, 80),
@@ -76,7 +77,7 @@ module.exports = async (req, res) => {
         owner_link: `${base}/app#k=${key}`,
       });
   } catch (e) {
-    console.error("provision", e.message);
-    return res.status(502).json({ ok: false, error: e.message });
+    console.error("provision_failed");
+    return res.status(502).json({ ok: false, error: "Verify Retell and database setup before another attempt." });
   }
 };

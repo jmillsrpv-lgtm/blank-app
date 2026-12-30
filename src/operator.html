@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Pilot setup | {{BRAND}}</title><link rel="stylesheet" href="/work.css"></head>
+<body><header><a class="brand" href="/">{{BRAND}}</a><a href="/operator">Sign out</a></header>
+<main><h1>Pilot setup</h1><form id="login"><label>Operator password<input type="password" required autocomplete="current-password" name="password"></label><button>Open requests</button></form>
+<p id="notice" role="alert"></p>
+<div id="desk" hidden>
+<p id="state"></p><nav><button id="reload">Refresh requests</button><a href="#connect">Connect a line</a></nav>
+<section id="requests"></section><button id="more" hidden>Older requests</button>
+<form id="connect" autocomplete="off"><h2>Connect a dedicated Retell line</h2>
+<p>Verify the owner and the agent’s greeting first. Set the agent to send call_analyzed events to the webhook below. This check won’t buy a number or change routing.</p>
+<p><code>https://never-miss-calls.vercel.app/api/pilot-hook</code></p>
+<label>Business name<input required name="name" maxlength="100"></label><label>Verified owner email<input name="owner_email" type="email" required></label>
+<label>Dedicated agent ID<input name="agent_id" required placeholder="agent_…"></label><label>Retell number with country code<input name="phone_number" type="tel" required placeholder="+16015550100"></label>
+<button>Verify and create private link</button><p role="alert" id="result"></p>
+<label hidden id="link">Private owner link. Save it securely before closing this page. Anyone with the link can view and update this inbox.<input readonly id="owner"></label></form></div></main>
+<script src="/operator.js"></script></body></html>
