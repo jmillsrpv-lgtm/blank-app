@@ -43,6 +43,10 @@
           ><button>Paid</button>
         </nav>
         <div id="calls"></div>
+        <p id="usage"></p>
+        <button class="link" id="subscribe" hidden>
+          Subscription and billing ↗
+        </button>
       </section>
     </main>
     <dialog id="detail">
@@ -94,6 +98,24 @@
           ></label
         >
         <small id="hint"></small><button>Save outcome</button><output></output>
+      </form>
+      <form id="issue" hidden>
+        <h2>Email an invoice</h2>
+        <p>Use an existing Stripe customer. Payment is due in seven days.</p>
+        <label
+          >Customer ID<input
+            name="customer"
+            required
+            pattern="cus_[a-zA-Z0-9]+"
+            placeholder="cus_…"
+        /></label>
+        <label
+          >Verify customer email<input name="email" type="email" required
+        /></label>
+        <label
+          >Work completed<input name="description" maxlength="200" required
+        /></label>
+        <button>Send through Stripe ↗</button><output></output>
       </form>
     </dialog>
     <script src="/app.js"></script>

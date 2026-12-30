@@ -23,5 +23,10 @@ begin
  perform zl_worker('server','stop',p);
  update nm_calls set last_sent=null where id=a;
  if zl_worker('server','claim',p)<>'false' then raise exception 'stop';end if;
+ if zl_billing('server',k,'account','{}') is null then raise exception 'billing'; end if;
+ update nm_calls set outcome='Completed' where id=a;
+ c:=zl_billing('server',k,'reserve',p);
+ if c is null or zl_billing('server',k,'reserve',p) is not null then raise exception 'duplicate invoice'; end if;
+ if zl_billing('server',k,'link',jsonb_build_object('id',a,'version',c->>'version','invoice','in_99999'))<>'true' then raise exception 'link'; end if;
 end $$;
 rollback;

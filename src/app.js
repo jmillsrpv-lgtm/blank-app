@@ -181,6 +181,15 @@ function options() {
 }
 function openCall(c) {
   current = c;
+  $("issue").hidden = !(
+    canIssue &&
+    c.outcome === "Completed" &&
+    c.cents > 0 &&
+    !c.invoice
+  );
+  $("issue").reset();
+  $("issue").querySelector("button").disabled = false;
+  $("issue").querySelector("output").value = "";
   $("caller").textContent = c.caller_name || "Unknown caller";
   $("priority").textContent =
     (c.urgent ? "Urgent · " : "") + local(c.started_at);
@@ -252,3 +261,64 @@ $("reload").onclick = load;
 document.querySelector(".close").onclick = () => $("detail").close();
 $("assistant").hidden = true;
 load();
+
+let canIssue = false;
+async function getBilling() {
+  if (!live) return;
+  try {
+    const data = await api("billing");
+    canIssue = data.canIssue;
+    $("usage").textContent =
+      "Recorded call costs this month · " +
+      usd(Math.round(data.fee * 100)) +
+      " of $20 included. " +
+      (data.fee >= 16 ? "Near or over the included allowance. " : "") +
+      "No automatic overage charge during the pilot.";
+    $("subscribe").hidden = !data.canSubscribe;
+  } catch {
+    $("usage").textContent = "Usage report unavailable.";
+  }
+}
+$("subscribe").onclick = async () => {
+  const tab = window.open("about:blank", "_blank");
+  if (!tab) {
+    $("usage").textContent = "Allow pop-ups to open Stripe.";
+    return;
+  }
+  tab.opener = null;
+  try {
+    const result = await api("billing", { action: "subscription" });
+    tab.location.href = result.url;
+  } catch {
+    tab.close();
+    $("usage").textContent =
+      "Could not open Stripe. Check the billing connection.";
+  }
+};
+$("issue").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget,
+    data = Object.fromEntries(new FormData(f));
+  if (
+    !confirm(
+      "Email " + data.email + " an invoice for " + usd(current.cents) + "?",
+    )
+  )
+    return;
+  f.querySelector("button").disabled = true;
+  try {
+    await api("billing", {
+      action: "issue",
+      id: current.id,
+      version: current.changed,
+      ...data,
+    });
+    $("detail").close();
+    await load();
+    $("status").textContent = "Stripe accepted the invoice send request.";
+  } catch {
+    f.querySelector("output").value =
+      "Send not confirmed. Check the customer and Stripe invoice history before retrying.";
+  }
+};
+getBilling();
