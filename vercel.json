@@ -16,11 +16,5 @@
         }
       ]
     }
-  ],
-  "crons": [
-    {
-      "path": "/api/worker",
-      "schedule": "*/15 * * * *"
-    }
   ]
 }
