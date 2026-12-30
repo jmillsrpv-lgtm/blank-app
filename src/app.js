@@ -1,6 +1,21 @@
 const $ = (id) => document.getElementById(id);
-const key = new URLSearchParams(location.hash.slice(1)).get("k");
+const fragment = new URLSearchParams(location.hash.slice(1));
+let key = fragment.get("k");
+if (fragment.has("k")) {
+  history.replaceState(null, "", "/app?owner");
+  try { sessionStorage.setItem("nm-operator-key",key); } catch {}
+} else if(location.search==="?owner"){
+  key="";
+  try {key=sessionStorage.getItem("nm-operator-key")||""}catch{}
+}
+window.addEventListener("hashchange",()=>location.reload());
 const live = key !== null;
+if(live){
+  const exit=document.createElement('button');exit.textContent='Sign out';
+  exit.onclick=()=>{try{sessionStorage.removeItem('nm-operator-key')}catch{} location.replace('/')};
+  document.querySelector('header nav').append(exit);
+  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+}
 const usd = (n) =>
   (n / 100).toLocaleString("en-US", {
     style: "currency",
@@ -203,7 +218,7 @@ function openCall(c) {
       ? "No callback number"
       : "Sample · calling disabled";
   $("dial").removeAttribute("href");
-  if (number) $("dial").href = "tel:" + number;
+  if (live && /^\+?\d{7,15}$/.test(number)) $("dial").href = "tel:" + number;
   fields.outcome.value = c.outcome;
   fields.amount.value = c.cents ? c.cents / 100 : "";
   fields.invoice.value = c.invoice || "";

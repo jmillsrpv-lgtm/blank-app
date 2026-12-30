@@ -23,7 +23,7 @@ function show() {
       : [[b.service, b.ticket, b.quote]];
   el("total").textContent = money(jobs.reduce((s, j) => s + j[1], 0));
   el("caption").textContent =
-    "Paid work from " +
+    "Sample paid work from " +
     jobs.length +
     (jobs.length === 1 ? " call" : " calls") +
     " this week";
@@ -63,6 +63,7 @@ document.querySelectorAll("[data-pilot]").forEach(
   (x) =>
     (x.onclick = () => {
       el("detail").close();
+      if(el("signup").hidden){el("signup").reset();el("signup").hidden=false;el("message").textContent=""}
       el("signup").elements.business_type.value =
         selector.selectedOptions[0].text;
       el("pilot").showModal();
@@ -89,10 +90,14 @@ el("signup").onsubmit = async (e) => {
     if (!r.ok || !(await r.json()).ok) throw Error();
     f.hidden = true;
     el("message").textContent =
-      "Request received. Watch your inbox for setup details.";
+      "Request saved. Jake will follow up about your pilot.";
   } catch {
     el("message").textContent =
-      "We couldn’t confirm your request. Please try again.";
+      "We couldn’t confirm your request. Try again or ";
+    const link = document.createElement("a");
+    link.href = "mailto:jake@rpvdeals.com";
+    link.textContent = "email Jake at jake@rpvdeals.com";
+    el("message").append(link);
   } finally {
     button.disabled = false;
   }
