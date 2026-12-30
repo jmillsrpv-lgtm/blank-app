@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="robots" content="noindex" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Operator setup · {{BRAND}}</title
+  ><link rel="stylesheet" href="/site.css" />
+  <article>
+    <a href="/">← {{BRAND}}</a>
+    <h2>Set up a business</h2>
+    <p>
+      Operator access only. Creates a live Retell agent. For an existing number,
+      bind the inbound agent manually in Retell after setup.
+    </p>
+    <form id="setup">
+      <label
+        >Operator password<input
+          type="password"
+          required
+          name="password" /></label
+      ><label>Business<input required name="name" /></label
+      ><label>Industry<input required name="business_type" /></label
+      ><label
+        >Owner email<input type="email" required name="owner_email" /></label
+      ><label>Hours and time zone<input required name="hours" /></label
+      ><label
+        >Intake questions<textarea
+          name="questions"
+          maxlength="600"
+        ></textarea></label
+      ><label>Existing number<input name="phone_number" type="tel" /></label
+      ><label
+        >New number area code (optional)<input
+          name="area_code"
+          pattern="[2-9][0-9]{2}" /></label
+      ><label
+        ><span
+          ><input type="checkbox" name="buy_number" /> Purchase a new Retell
+          number at provider rates</span
+        ></label
+      ><button>Create live receptionist</button>
+    </form>
+    <p role="status" style="overflow-wrap: anywhere"></p>
+  </article>
+  <script>
+    const f = document.querySelector("form"),
+      msg = document.querySelector("[role=status]");
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(f)),
+        password = data.password;
+      delete data.password;
+      data.buy_number = !!data.buy_number;
+      if (data.buy_number && !data.area_code) {
+        msg.textContent = "Enter an area code.";
+        return;
+      }
+      if (
+        !confirm(
+          data.buy_number
+            ? "Buy a number and create this agent?"
+            : "Create this agent?",
+        )
+      )
+        return;
+      f.querySelector("button").disabled = true;
+      try {
+        const r = await fetch("/api/provision", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + password,
+          },
+          body: JSON.stringify(data),
+        });
+        const body = await r.json();
+        if (!body.ok) throw Error(body.error || "Setup failed");
+        msg.textContent =
+          "Agent " +
+          body.agent_id +
+          " · " +
+          (body.phone_number || "Number pending") +
+          " · Save this private owner link securely now: " +
+          body.owner_link;
+        f.reset();
+        f.hidden = true;
+      } catch (e) {
+        msg.textContent =
+          e.message + ". Check for partial setup in Retell before retrying.";
+        f.querySelector("button").disabled = false;
+      }
+    };
+  </script>
+</html>
