@@ -1,3 +1,4 @@
+import { checkFlow } from "./flow.mjs";
 import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import fs from "node:fs";
@@ -18,6 +19,7 @@ try {
   }
   await db.exec("insert into nm_secrets values('server',nm_hash('server'));");
   await db.exec(fs.readFileSync("tests/owner.sql", "utf8"));
+  await checkFlow(db);
   console.log("Postgres checks passed");
 } catch (e) {
   console.log(e.message, e.where, e.position);
