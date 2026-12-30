@@ -70,6 +70,11 @@ document.querySelectorAll("[data-pilot]").forEach(
 );
 el("signup").onsubmit = async (e) => {
   e.preventDefault();
+  if (e.target.hasAttribute("data-preview")) {
+    el("message").textContent = "Preview complete. No information was sent.";
+    e.target.reset();
+    return;
+  }
   const f = e.target,
     button = f.querySelector("button"),
     data = Object.fromEntries(new FormData(f));

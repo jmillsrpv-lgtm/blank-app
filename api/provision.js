@@ -4,6 +4,7 @@ const { sha256, clean, safeEqual, rpc, body, bearer } = require("../lib/core");
 const { createAgent, buyNumber } = require("../lib/agent");
 
 module.exports = async (req, res) => {
+  if (require("../lib/preview")()) return res.status(403).json({ error: "preview_only" });
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");

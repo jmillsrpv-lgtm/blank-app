@@ -15,3 +15,5 @@ Set STRIPE_SECRET_KEY and owner-verified stripe_account on each business (Stripe
 
 M5 • Apply billing.sql last. Set BILLING_ENABLED=true only after Stripe sandbox verification. Use platform billing_customer (cus_…) per business for subscription checkout with STRIPE_PRICE_ID. Configure portal in Stripe. On the connected account, mark job Completed with amount, reopen it and supply existing Stripe customer ID plus matching email. Stripe sends the invoice, due in 7 days. Inspect Stripe on any partial failure before manually reconciling issuing flag or invoice. No automatic overage billing, no automatic subscription access cutoff. Confirm pricing and refund procedures first.
 Latest test command npm test runs disposable Postgres including all migrations. Verify with git log -1 on this branch. Releases require explicit production configuration. No external service tests or production changes made by this build.
+
+M6 • Vercel previews are sample-only. Preview deployments share database environment variable names with production, so all API handlers deny preview access and the pilot form explicitly simulates submission. Never use a preview URL to collect leads.

@@ -1,5 +1,6 @@
 const { work, digits } = require("../lib/worker");
 module.exports = async (req, res) => {
+  if (require("../lib/preview")()) return res.status(403).json({ error: "preview_only" });
   const { TWILIO_AUTH_TOKEN, NM_PUBLIC_URL, TWILIO_FROM } = process.env;
   if (
     req.method !== "POST" ||

@@ -8,6 +8,7 @@ const {
 } = require("../lib/core");
 
 module.exports = async (req, res) => {
+  if (require("../lib/preview")()) return res.status(403).json({ error: "preview_only" });
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).end();

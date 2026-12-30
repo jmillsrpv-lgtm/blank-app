@@ -20,6 +20,7 @@ const clean = (v, n) =>
     .slice(0, n);
 
 module.exports = async (req, res) => {
+  if (require("../lib/preview")()) return res.status(403).json({ error: "preview_only" });
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ ok: false });

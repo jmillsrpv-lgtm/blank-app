@@ -1,6 +1,7 @@
 const { safeEqual, bearer } = require("../lib/core");
 const { work, runBusiness } = require("../lib/worker");
 module.exports = async (req, res) => {
+  if (require("../lib/preview")()) return res.status(403).json({ error: "preview_only" });
   res.setHeader("Cache-Control", "no-store");
   if (
     !process.env.CRON_SECRET ||

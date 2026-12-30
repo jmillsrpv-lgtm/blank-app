@@ -32,3 +32,13 @@ fs.rmSync(out, { recursive: true, force: true });
   }
 })(src, out);
 console.log('built', brand, meta ? 'meta-pixel' : 'no-meta-pixel', tiktok ? 'tiktok-pixel' : 'no-tiktok-pixel');
+
+if (require('./lib/preview')()) {
+  const index = path.join(out, 'index.html');
+  const html = fs.readFileSync(index, 'utf8')
+    .replace('<head>', '<head><meta name="robots" content="noindex">')
+    .replace('We’ll email you to arrange a guided setup. No payment required.',
+      'Preview only. This form does not submit or save your information.')
+    .replace('<form id="signup">', '<form id="signup" data-preview>');
+  fs.writeFileSync(index, html);
+}

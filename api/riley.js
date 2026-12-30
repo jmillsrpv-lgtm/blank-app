@@ -1,6 +1,7 @@
 const { rpc, bearer, body } = require("../lib/core");
 const { validate, propose } = require("../lib/riley");
 module.exports = async (req, res) => {
+  if (require("../lib/preview")()) return res.status(403).json({ error: "preview_only" });
   res.setHeader("Cache-Control", "no-store");
   const key = bearer(req),
     b = body(req);

@@ -2,6 +2,7 @@
 const { rpc, bearer, body } = require("../lib/core");
 
 module.exports = async (req, res) => {
+  if (require("../lib/preview")()) return res.status(403).json({ error: "preview_only" });
   res.setHeader("Cache-Control", "no-store");
   const key = bearer(req);
   if (key.length < 32) return res.status(401).json({ ok: false });
