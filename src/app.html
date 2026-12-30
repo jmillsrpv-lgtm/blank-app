@@ -97,5 +97,78 @@
       </form>
     </dialog>
     <script src="/app.js"></script>
+    <dialog id="settings">
+      <button class="close" aria-label="Close">×</button>
+      <h2>Talk to Riley</h2>
+      <p>
+        Tell me what should change, or edit the settings below. Review before
+        saving.
+      </p>
+      <textarea
+        maxlength="800"
+        id="request"
+        style="width: 100%"
+        placeholder="Remind every three days for invoices of $500 or more."
+      ></textarea>
+      <div class="flex">
+        <button id="listen" class="link">Speak</button
+        ><button id="draft">Draft changes</button>
+      </div>
+      <p id="reply" role="status"></p>
+      <form id="rules">
+        <label>Business time zone<select name="zone"></select></label>
+        <label>Message only from<input name="start" type="date" /></label
+        ><label>Through (inclusive)<input name="end" type="date" /></label>
+        <label
+          >Away greeting<textarea name="message" maxlength="600"></textarea>
+        </label>
+        <label
+          >Approved answers for callers<textarea
+            name="facts"
+            maxlength="600"
+          ></textarea>
+        </label>
+        <button class="link" id="hear" type="button">
+          Hear greeting · device voice ▷
+        </button>
+        <label
+          ><span
+            ><input type="checkbox" name="enabled" /> Enable invoice reminder
+            texts</span
+          ></label
+        >
+        <label
+          >Minimum balance for texts ($)<input
+            type="number"
+            name="threshold"
+            min="0"
+            max="1000000"
+            required
+        /></label>
+        <label
+          >Days between texts<select name="interval">
+            <option>1</option>
+            <option>3</option>
+            <option>7</option>
+          </select></label
+        >
+        <label
+          >Maximum texts per invoice<input
+            type="number"
+            name="limit"
+            required
+            min="1"
+            max="10"
+        /></label>
+        <small
+          >Smaller balances go into the daily owner email. Only linked invoices
+          with recorded consent qualify.</small
+        >
+        <button id="undo" type="button" class="link">
+          Restore previous draft</button
+        ><button>Review changes</button> <output></output>
+      </form>
+    </dialog>
+    <script src="/settings.js"></script>
   </body>
 </html>
