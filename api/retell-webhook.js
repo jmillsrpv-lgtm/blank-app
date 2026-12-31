@@ -33,26 +33,47 @@ module.exports = async (req, res) => {
     res.setHeader("Allow", "POST");
     return res.status(405).end();
   }
+  const secret = process.env.RETELL_WEBHOOK_SECRET || process.env.RETELL_API_KEY;
+  if (!secret) return res.status(503).end();
   try {
     const nowMs = Date.now();
-    const raw = await core.readRaw(req);
+    let rawBuf;
+    try {
+      rawBuf = await core.readRawBuffer(req);
+    } catch (e) {
+      if (e && e.message === "too_large") return res.status(413).end();
+      return res.status(400).end();
+    }
     if (
       !core.verifyRetell(
-        raw,
+        rawBuf,
         req.headers["x-retell-signature"],
-        process.env.RETELL_WEBHOOK_SECRET || process.env.RETELL_API_KEY,
+        secret,
         nowMs,
       )
     )
       return res.status(401).end();
-    const { event, call } = JSON.parse(raw);
-    if (event !== "call_analyzed" || !call || !call.call_id)
+    let parsed;
+    try {
+      parsed = JSON.parse(rawBuf.toString("utf8"));
+    } catch {
+      return res.status(400).end();
+    }
+    const { event, call } = parsed || {};
+    if (event !== "call_analyzed") return res.status(204).end();
+    if (!call || !call.call_id || !call.agent_id) return res.status(400).end();
+    if (call.direction && call.direction !== "inbound")
       return res.status(204).end();
     const c = core.callFromRetell(call);
+    const toNumber = core.clean(call.to_number, 32);
     const rawCost = call.call_cost?.combined_cost;
     const fee =
       Number.isFinite(rawCost) && rawCost >= 0 ? rawCost / 100 : null;
-    const savePayload = fee !== null ? { ...c, fee } : c;
+    const savePayload = {
+      ...c,
+      ...(toNumber ? { to_number: toNumber } : {}),
+      ...(fee !== null ? { fee } : {}),
+    };
     const saved = await core.rpc("nm_save_call", {
       p_secret: process.env.NM_SERVER_SECRET,
       p_agent_id: call.agent_id,

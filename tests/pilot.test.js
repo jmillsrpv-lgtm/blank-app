@@ -59,11 +59,11 @@ test('email failures retry the same call without losing or duplicating the messa
   assert.equal(keys.length,2);assert.equal(keys[0],keys[1]);
 });
 test('provisioning requires the verified, dedicated Retell line and never buys one',async()=>{
-  const pass=process.env.NM_ADMIN_PASSWORD='test'.repeat(8);process.env.RETELL_API_KEY='test';
+  const pass=process.env.NM_ADMIN_PASSWORD='test'.repeat(8);process.env.RETELL_API_KEY='test';process.env.NM_PUBLIC_URL='https://pilot.example.invalid';
   const b={name:'Office',owner_email:'owner@example.invalid',agent_id:'agent_p',phone_number:'+16015550100'};
   assert.equal((await run(admin,pass,{...b,buy_number:true})).code,422);
   let id='agent_other';
-  global.fetch=async url=>({ok:true,json:async()=>url.includes('get-phone-number')?{phone_number:b.phone_number,inbound_agents:[{agent_id:id}]}:{agent_id:b.agent_id,webhook_url:'https://never-miss-calls.vercel.app/api/pilot-hook'}});
+  global.fetch=async url=>({ok:true,json:async()=>url.includes('get-phone-number')?{phone_number:b.phone_number,inbound_agents:[{agent_id:id}]}:{agent_id:b.agent_id,webhook_url:'https://pilot.example.invalid/api/pilot-hook'}});
   assert.equal((await run(admin,pass,b)).code,409);
   id=b.agent_id;const response=await run(admin,pass,b);
   assert.equal(response.code,201);

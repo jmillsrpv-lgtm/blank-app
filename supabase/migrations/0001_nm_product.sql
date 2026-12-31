@@ -1,3 +1,4 @@
+begin;
 -- Never Miss: businesses, their calls, and the functions the website uses.
 -- Tables are closed to the public API; all access goes through the functions below.
 create extension if not exists pgcrypto with schema extensions;
@@ -105,3 +106,4 @@ end $$;
 revoke all on function public.nm_hash(text), public.nm_server_ok(text) from public, anon, authenticated;
 revoke all on function public.nm_add_business(text, jsonb), public.nm_save_call(text, text, jsonb), public.nm_dashboard(text, int), public.nm_set_handled(text, uuid, boolean) from public;
 grant execute on function public.nm_add_business(text, jsonb), public.nm_save_call(text, text, jsonb), public.nm_dashboard(text, int), public.nm_set_handled(text, uuid, boolean) to anon;
+commit;

@@ -1,10 +1,16 @@
--- Apply after billing.sql.
--- Hardens call alert delivery and fee recording with durable state so:
+begin;
+-- Apply after 0005_billing.sql.
+-- Hardens call alert delivery, unique phone binding, tenant number check, and fee recording with durable state so:
 -- 1. Duplicate webhooks (including >24h past Resend's Idempotency-Key TTL) never re-send already-sent alerts.
 -- 2. Failed alerts retry safely even when nm_save_call returns new=false on duplicate retell_call_id.
 -- 3. Uncertain/crashed-in-flight deliveries retry with a frozen canonical payload within a conservative
 --    dedup window (<20h, inside Resend's 24h TTL) and move to manual review instead of blind duplicate send past it.
 -- 4. Call fees are non-negative and recorded once without being overwritten or zeroed by duplicate/stale replays.
+-- 5. Active businesses have unique phone_number bindings and nm_save_call verifies to_number when bound.
+
+create unique index if not exists nm_businesses_phone_unique
+  on public.nm_businesses (phone_number)
+  where phone_number is not null and phone_number <> '';
 
 alter table public.nm_calls
   add column if not exists notify_status text not null default 'pending'
@@ -58,6 +64,9 @@ begin
   end if;
   select * into b from public.nm_businesses where retell_agent_id = p_agent_id and active;
   if b.id is null then return null; end if;
+  if b.phone_number is not null and b.phone_number <> '' and coalesce(c->>'to_number', '') <> b.phone_number then
+    return null;
+  end if;
 
   if c ? 'fee' and c->>'fee' is not null and (c->>'fee') ~ '^[0-9]+(\.[0-9]+)?$' then
     v_fee := (c->>'fee')::numeric;
@@ -275,3 +284,4 @@ revoke all on function public.nm_save_call(text, text, jsonb) from public;
 grant execute on function public.nm_save_call(text, text, jsonb) to anon;
 revoke all on function public.zl_worker(text, text, jsonb) from public;
 grant execute on function public.zl_worker(text, text, jsonb) to anon;
+commit;

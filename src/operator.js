@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id);
 let pass='',next='';
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
+if($('webhook-url'))$('webhook-url').textContent=location.origin+'/api/pilot-hook';
 async function invoke(payload,cursor){
   const r=await fetch('/api/operator'+(cursor?'?cursor='+encodeURIComponent(cursor):''),{
     method:payload?'POST':'GET',headers:{Authorization:'Bearer '+pass,'Content-Type':'application/json'},
@@ -16,7 +17,9 @@ async function load(append=false){
   try{
     const data=await invoke(null,append?next:'');
     $('login').hidden=true;$('desk').hidden=false;
-    $('state').textContent='Retell key '+(data.voice?'present':'missing')+' · Email alerts '+(data.notices?'configured':'off');
+    const ss=data.signup_storage;
+    const storageText=ss?.mode?'Signup storage: '+ss.mode+(ss.explicit?' (explicit)':' (inferred)'):'Signup storage error: '+(ss?.error||'unconfigured');
+    $('state').textContent='Retell key '+(data.voice?'present':'missing')+' · Email alerts '+(data.notices?'configured':'off')+' · '+storageText;
     if(!append)$('requests').replaceChildren();
     for(const entry of data.rows){
       const box=document.createElement('article'),name=document.createElement('h2'),contact=document.createElement('p'),when=document.createElement('small');

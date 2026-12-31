@@ -1,18 +1,22 @@
 const { safeEqual, bearer } = require("../lib/core");
-const { work, runBusiness } = require("../lib/worker");
+const worker = require("../lib/worker");
 module.exports = async (req, res) => {
-  if (require("../lib/preview")()) return res.status(403).json({ error: "preview_only" });
+  if (require("../lib/preview")())
+    return res.status(403).json({ error: "preview_only" });
   res.setHeader("Cache-Control", "no-store");
-  if (
-    !process.env.CRON_SECRET ||
-    !safeEqual(process.env.CRON_SECRET, bearer(req))
-  )
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).end();
+  }
+  const secret = process.env.CRON_SECRET;
+  if (!secret || secret.length < 20 || !safeEqual(secret, bearer(req)))
     return res.status(401).end();
   const errors = [];
   try {
-    for (const business of await work("list")) {
+    const businesses = await worker.work("list");
+    for (const business of Array.isArray(businesses) ? businesses : []) {
       try {
-        errors.push(...(await runBusiness(business)));
+        errors.push(...(await worker.runBusiness(business)));
       } catch {
         errors.push("business");
       }

@@ -1,6 +1,6 @@
 // Standalone demo calendar. Never send caller text, numbers, or addresses to storage or the monitor.
 const {day,label,times} = require('../src/hvac-model');
-const {readRaw,verifyRetell,safeEqual,bearer,sha256} = require('../lib/core');
+const {readRawBuffer,verifyRetell,safeEqual,bearer,sha256} = require('../lib/core');
 const blob = require('../lib/storage-client');
 const scenarios=['cooling','maintenance','thermostat'];
 async function read(path){
@@ -24,9 +24,9 @@ module.exports=async(req,res)=>{
       return out(200,{date,appointments:entries.map(({time,job})=>({time,job}))});
     }
     if(req.method!=='POST')return out(405);
-    const raw=await readRaw(req);
-    if(!verifyRetell(raw,req.headers['x-retell-signature'],secret))return out(401);
-    let event;try{event=JSON.parse(raw)}catch{return out(400)}
+    let rawBuf;try{rawBuf=await readRawBuffer(req)}catch(e){return out(e?.message==='too_large'?413:400)}
+    if(!verifyRetell(rawBuf,req.headers['x-retell-signature'],secret))return out(401);
+    let event;try{event=JSON.parse(rawBuf.toString('utf8'))}catch{return out(400)}
     const {name,args,call}=event||{};
     if(call?.agent_id!==agent||call?.to_number!==number||call?.direction!=='inbound'||!call.call_id)return out(403);
     if(name!=='hvac_demo'||!['check','book'].includes(args?.action))return out(400);

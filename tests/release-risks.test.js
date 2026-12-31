@@ -886,11 +886,14 @@ test("Pilot private-Blob webhook enforces durable dedup window, frozen payload r
   }
 });
 
-test("delivery_hardening.sql defines required durable delivery constraints, locks, least-privilege grants, and is wired into postgres.mjs", () => {
+test("0006_delivery_hardening.sql defines required durable delivery constraints, locks, least-privilege grants, and postgres.mjs applies sorted migrations", () => {
   const sql = fs.readFileSync(
-    path.join(__dirname, "..", "supabase", "migrations", "delivery_hardening.sql"),
+    path.join(__dirname, "..", "supabase", "migrations", "0006_delivery_hardening.sql"),
     "utf8",
   );
+  assert.match(sql, /^begin;/m);
+  assert.match(sql, /^commit;/m);
+  assert.match(sql, /nm_businesses_phone_unique/);
   assert.match(sql, /notify_status text not null default 'pending'/);
   assert.match(sql, /notify_payload jsonb/);
   assert.match(sql, /fee_recorded boolean not null default false/);
@@ -903,5 +906,6 @@ test("delivery_hardening.sql defines required durable delivery constraints, lock
   assert.match(sql, /grant execute on function public\.zl_worker\(text, text, jsonb\) to anon;/);
 
   const pgHarness = fs.readFileSync(path.join(__dirname, "postgres.mjs"), "utf8");
-  assert.match(pgHarness, /"delivery_hardening"/);
+  assert.match(pgHarness, /readdirSync\("supabase\/migrations"\)/);
+  assert.match(pgHarness, /\.sort\(\)/);
 });

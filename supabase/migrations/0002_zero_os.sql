@@ -1,4 +1,5 @@
--- Run after nm_product.sql
+begin;
+-- Run after 0001_nm_product.sql
 alter table public.nm_businesses
  add column if not exists rules jsonb not null default '{}',
  add column if not exists previous_rules jsonb,
@@ -54,3 +55,4 @@ begin
 end $$;
 revoke all on function public.zl_outcome(text,uuid,jsonb) from public;
 grant execute on function public.zl_outcome(text,uuid,jsonb) to anon;
+commit;

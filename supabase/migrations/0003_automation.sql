@@ -1,4 +1,5 @@
--- Apply after zero_os.sql. Server-only actions require server secret.
+begin;
+-- Apply after 0002_zero_os.sql. Server-only actions require server secret.
 alter table public.nm_businesses add column if not exists published text,
  add column if not exists digest_day date;
 alter table public.nm_calls add column if not exists escalated boolean not null default false,
@@ -13,3 +14,4 @@ begin
 end $$;
 revoke all on function public.zl_rules(text,text,jsonb,jsonb) from public;
 grant execute on function public.zl_rules(text,text,jsonb,jsonb) to anon;
+commit;

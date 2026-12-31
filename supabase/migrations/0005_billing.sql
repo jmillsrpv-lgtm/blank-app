@@ -1,4 +1,5 @@
--- Apply last. Operator maps an existing platform customer for subscriptions.
+begin;
+-- Apply after 0004_worker.sql. Operator maps an existing platform customer for subscriptions.
 alter table public.nm_businesses add column if not exists billing_customer text unique;
 alter table public.nm_calls add column if not exists issuing boolean not null default false;
 create or replace function public.zl_billing(p_secret text,p_key text,op text,p jsonb)
@@ -25,3 +26,4 @@ begin
 end $$;
 revoke all on function public.zl_billing(text,text,text,jsonb) from public;
 grant execute on function public.zl_billing(text,text,text,jsonb) to anon;
+commit;

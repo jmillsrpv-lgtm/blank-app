@@ -1,4 +1,5 @@
--- After automation.sql
+begin;
+-- After 0003_automation.sql
 alter table public.nm_calls add column if not exists blocked boolean not null default false;
 create table if not exists public.zl_stops(phone text primary key);
 alter table public.zl_stops enable row level security;
@@ -43,3 +44,4 @@ begin
 end $$;
 revoke all on function public.zl_worker(text,text,jsonb) from public;
 grant execute on function public.zl_worker(text,text,jsonb) to anon;
+commit;

@@ -7,7 +7,7 @@
 <section id="requests"></section><button id="more" hidden>Older requests</button>
 <form id="connect" autocomplete="off"><h2>Connect a dedicated Retell line</h2>
 <p>Verify the owner and the agent’s greeting first. Set the agent to send call_analyzed events to the webhook below. This check won’t buy a number or change routing.</p>
-<p><code>https://never-miss-calls.vercel.app/api/pilot-hook</code></p>
+<p><code id="webhook-url">/api/pilot-hook</code></p>
 <label>Business name<input required name="name" maxlength="100"></label><label>Verified owner email<input name="owner_email" type="email" required></label>
 <label>Dedicated agent ID<input name="agent_id" required placeholder="agent_…"></label><label>Retell number with country code<input name="phone_number" type="tel" required placeholder="+16015550100"></label>
 <button>Verify and create private link</button><p role="alert" id="result"></p>

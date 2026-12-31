@@ -28,7 +28,10 @@ module.exports = async (req, res) => {
       return res.status(result.httpStatus || 200).json(result);
     }
     return res.status(400).json({ ok: false, error: "unknown_provider" });
-  } catch {
+  } catch (e) {
+    if (e && e.message === "too_large") {
+      return res.status(413).json({ ok: false, error: "payload_too_large" });
+    }
     return res.status(503).json({ ok: false, error: "webhook_processing_error" });
   }
 };

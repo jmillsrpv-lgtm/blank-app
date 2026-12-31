@@ -19,7 +19,10 @@ module.exports = async (req, res) => {
   let rawBuf;
   try {
     rawBuf = await readRawBuffer(req);
-  } catch {
+  } catch (e) {
+    if (e && e.message === "too_large") {
+      return res.status(413).json({ ok: false, error: "payload_too_large" });
+    }
     return res.status(400).json({ ok: false, error: "invalid_body" });
   }
 

@@ -30,8 +30,9 @@ module.exports=async(req,res)=>{
       return fail(422,'Enter the business, email, agent ID and full phone number including country code.');
     const key=process.env.RETELL_API_KEY;
     if(!key)return fail(503,'Retell is not connected.');
-    const base=process.env.NM_PUBLIC_URL||'https://never-miss-calls.vercel.app';
-    if(!/^https:\/\/[a-z0-9.-]+$/.test(base))return fail(503,'Invalid service address.');
+    const rawBase=clean(process.env.NM_PUBLIC_URL,200).replace(/\/$/,'');
+    if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(rawBase))return fail(503,'Configure NM_PUBLIC_URL with an HTTPS origin.');
+    const base=new URL(rawBase).origin;
     const lookup=async path=>{
       const r=await fetch('https://api.retellai.com/'+path,{headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(4500)});
       if(!r.ok)throw Error('provider');
@@ -44,7 +45,7 @@ module.exports=async(req,res)=>{
     if(line.phone_number!==phone_number||!(inbound.length===1?inbound[0].agent_id===agent:!inbound.length&&line.inbound_agent_id===agent))
       return fail(409,'This line must route to this agent only.');
     const ownerKey=await db.connect({name,owner_email,phone_number},agent);
-    if(!ownerKey)return fail(409,'Already connected. Do not assign an existing agent to another business.');
+    if(!ownerKey)return fail(409,'Already connected. Agent or phone number is already assigned to another business.');
     return res.status(201).json({ok:true,owner_link:base+'/inbox#k='+ownerKey});
   }catch{return fail(503,'Could not confirm setup. Check the line and storage before retrying.')}
 };

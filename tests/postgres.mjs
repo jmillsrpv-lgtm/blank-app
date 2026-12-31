@@ -9,19 +9,20 @@ try {
   await db.exec(
     "create role anon;create role authenticated;create schema extensions;",
   );
-  for (const n of [
-    "nm_product",
-    "zero_os",
-    "automation",
-    "worker",
-    "billing",
-    "delivery_hardening",
-  ]) {
-    let p = "supabase/migrations/" + n + ".sql";
-    await db.exec(fs.readFileSync(p, "utf8"));
+  const migrations = fs
+    .readdirSync("supabase/migrations")
+    .filter((f) => f.endsWith(".sql"))
+    .sort();
+  for (const file of migrations) {
+    await db.exec(fs.readFileSync("supabase/migrations/" + file, "utf8"));
   }
   await db.exec("insert into nm_secrets values('server',nm_hash('server'));");
   await db.exec(fs.readFileSync("tests/owner.sql", "utf8"));
+  await db.exec("set role anon");
+  for (const tbl of ["nm_secrets", "nm_businesses", "nm_calls", "zl_stops"]) {
+    await assert.rejects(db.query("select * from public." + tbl), /permission denied/);
+  }
+  await db.exec("reset role");
   await checkFlow(db);
   const rpc=async(name,args)=>(await db.query(...params(name,args))).rows[0].value;
   const key='test-private-owner';

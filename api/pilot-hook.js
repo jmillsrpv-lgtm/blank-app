@@ -6,11 +6,14 @@ module.exports=async(req,res)=>{
   if(req.method!=='POST')return res.status(405).end();
   try{
     const nowMs=Date.now();
-    const raw=await core.readRaw(req);
     const secret=process.env.RETELL_WEBHOOK_SECRET||process.env.RETELL_API_KEY;
     if(!secret)return res.status(503).end();
-    if(!core.verifyRetell(raw,req.headers['x-retell-signature'],secret,nowMs))return res.status(401).end();
-    const {event,call}=JSON.parse(raw);
+    let rawBuf;
+    try{rawBuf=await core.readRawBuffer(req)}catch(e){return res.status(e?.message==='too_large'?413:400).end()}
+    if(!core.verifyRetell(rawBuf,req.headers['x-retell-signature'],secret,nowMs))return res.status(401).end();
+    let parsed;
+    try{parsed=JSON.parse(rawBuf.toString('utf8'))}catch{return res.status(400).end()}
+    const {event,call}=parsed||{};
     if(event!=='call_analyzed')return res.status(204).end();
     if(!call?.call_id||!call.agent_id)return res.status(400).end();
     const mapped=core.callFromRetell(call);
