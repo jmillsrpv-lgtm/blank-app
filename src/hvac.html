@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Cool Breeze • Never Miss HVAC demo</title>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/hvac.css">
+</head>
+<body>
+<header><a href="/"><img src="/favicon.svg" alt="">{{BRAND}}</a><b id="mode">SIMULATED CALL</b></header>
+<main>
+<div class="title"><h1>Cool Breeze <span>Heating &amp; Air</span></h1><small>Jackson metro, MS &nbsp; / &nbsp; Demo company</small></div>
+<div class="grid">
+<section id="phone" aria-live="polite">
+<div class="line"><span id="tag"></span><div id="bars" aria-hidden="true"></div></div>
+<h2 id="headline"></h2><p id="copy"></p>
+<div id="actions"></div></section>
+<section id="calendar">
+<div class="date"><h3 id="day"></h3><small>Central time</small></div>
+<div id="slots"></div>
+</section>
+</div>
+<footer><button id="reset">Reset demo</button><button id="watch">Watch a test line</button></footer>
+<p id="note" role="status"></p>
+<dialog><form id="login"><h3>Demo line monitor</h3><p>Requires a dedicated demo number and a configured monitor password. Only fictional jobs appear.</p><label>Monitor password<input type="password" name="pass" required autocomplete="off"></label><button>Connect</button><button type="button" id="close">Cancel</button><p role="alert" id="error"></p></form></dialog>
+</main>
+<script src="/hvac-model.js"></script><script src="/hvac.js"></script>
+</body></html>
