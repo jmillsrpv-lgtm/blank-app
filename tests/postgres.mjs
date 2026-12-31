@@ -15,6 +15,7 @@ try {
     "automation",
     "worker",
     "billing",
+    "delivery_hardening",
   ]) {
     let p = "supabase/migrations/" + n + ".sql";
     await db.exec(fs.readFileSync(p, "utf8"));

@@ -18,12 +18,19 @@ async function run(fn,key='',body,raw='',headers={}){
   await fn(req,res);return res;
 }
 test('intake validates and persists, storage errors never report success',async()=>{
-  assert.equal((await run(signup,'',{email:'invalid'})).code,422);
-  assert.equal((await run(signup,'',{email:'qa@example.invalid'})).code,201);
-  assert.equal((await db.listRequests()).rows.length,1);
-  const put=client.put;client.put=async()=>{throw Error('offline')};
-  assert.equal((await run(signup,'',{email:'qa@example.invalid'})).code,503);
-  client.put=put;
+  const prevStorage=process.env.NM_SIGNUP_STORAGE;
+  process.env.NM_SIGNUP_STORAGE='blob';
+  try{
+    assert.equal((await run(signup,'',{email:'invalid'})).code,422);
+    assert.equal((await run(signup,'',{email:'qa@example.invalid'})).code,201);
+    assert.equal((await db.listRequests()).rows.length,1);
+    const put=client.put;client.put=async()=>{throw Error('offline')};
+    assert.equal((await run(signup,'',{email:'qa@example.invalid'})).code,503);
+    client.put=put;
+  }finally{
+    if(prevStorage===undefined)delete process.env.NM_SIGNUP_STORAGE;
+    else process.env.NM_SIGNUP_STORAGE=prevStorage;
+  }
 });
 test('per-business owner access, call deduplication, callback completion and reopen',async()=>{
   const key=await db.connect({name:'A'},'agent_a'),other=await db.connect({name:'B'},'agent_b');

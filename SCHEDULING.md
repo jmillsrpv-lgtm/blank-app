@@ -69,6 +69,26 @@ Configure `schedule_appointment` as a `POST` custom function to `<NM_PUBLIC_URL>
 - Verification gate: immediately after OAuth consent, `connection_state` is `needs_attention` and `booking_ready` is `false`. Live booking remains on callback fallback until the owner selects their calendar/event type (`action: "discover"`), sets valid IANA timezone + availability, and passes `action: "configure"` with `verify: true` (or `action: "verify"`).
 - Disconnect & recovery: `action: "disconnect"` revokes provider tokens best-effort, stops active Google watch channels, wipes encrypted tokens, and keeps historical appointment records for audit.
 
+## Signup Storage Selection, Migration & Rollback
+
+- `NM_SIGNUP_STORAGE` explicitly controls where `POST /api/signup` persists leads:
+  - `supabase`: preserves core's `public.zm_capture_signup` RPC (`public.zm_business_signups`).
+  - `blob`: uses pilot's private Vercel Blob store (`requests/<reverseTime>-<id>.json`).
+  - `dual`: writes to Supabase first and private Blob second (`origin_backend: "dual"`), failing closed (`503`) if either write fails so neither backend silently misses leads during cutover/soak.
+- **No silent backend switching:** if `NM_SIGNUP_STORAGE` is unset while both Supabase (`SUPABASE_URL` + `SUPABASE_PUBLISHABLE_KEY`) and Blob (`BLOB_READ_WRITE_TOKEN`) are configured, `/api/signup` fails closed with `503 signup_storage_ambiguous`, and `GET /api/operator` surfaces the error.
+- **Migration (`supabase` → `blob`):** (1) Set `NM_SIGNUP_STORAGE=supabase` while deploying Blob credentials; (2) switch to `NM_SIGNUP_STORAGE=dual` for soak; (3) backfill exported `zm_business_signups` rows idempotently via `lib/signup-store.js` `migrateSupabaseLeadsToBlob`; (4) verify operator counts, then switch to `NM_SIGNUP_STORAGE=blob`.
+- **Rollback (`blob` → `supabase`):** (1) Switch `NM_SIGNUP_STORAGE=dual` or `supabase` immediately; (2) run `rollbackBlobLeadsToSupabase` over private Blob `requests/` rows (skips rows originated in `supabase`/`dual` and tracks private rollback markers so re-runs never duplicate).
+
+## Durable Call Alert & Fee Delivery Hardening
+
+- Apply `supabase/migrations/delivery_hardening.sql` after `billing.sql` before enabling `RESEND_API_KEY` + `NM_EMAIL_FROM` on `api/retell-webhook.js`.
+- `nm_save_call` records valid non-negative `fee` atomically on insert and returns both `new` and durable delivery/fee fields (`notified`, `notify_status`, `fee_recorded`, `fee`, and canonical call fields) even on duplicate `retell_call_id`.
+- `zl_worker('fee')` rejects negative fees and refuses to overwrite or zero an already-recorded positive fee on duplicate replays.
+- `api/retell-webhook.js` and `api/pilot-hook.js` share `lib/call-notify.js` (`pending` → `sending` → `sent` | `failed` | `uncertain`):
+  - Confirmed `sent` calls are never re-sent, even on replays >24h past Resend's `Idempotency-Key` TTL.
+  - Definite provider rejections (`failed`, e.g. 503/429) retry safely on duplicate `new: false` webhooks, even past 24h, without losing the alert.
+  - Uncertain deliveries (network timeout, `504`, crash before finalizing `sent`) freeze the first canonical payload so retries inside a conservative 20h dedup margin send byte-identical bodies with the same `Idempotency-Key` (avoiding `409 invalid_idempotent_request`), and transition to `manual_review_required` (`uncertain`) past 20h instead of blindly sending duplicates.
+
 ## Missing Codex Cloud Candidate Reconciliation Note
 
 An earlier unpushed Codex Cloud workspace (`/workspace/blank-app-review`, including local commit `c0b6cb07f66abeb5f252eb56c1a6e385fe7761c9`, post-pilot HVAC changes, and partial scheduling work) was not pushed to GitHub and is inaccessible from this isolated VM. If that Codex Cloud snapshot is later exported or pushed to a recovery branch, diff it against this branch before merging so no earlier decisions are overwritten.

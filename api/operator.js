@@ -1,6 +1,7 @@
 // The operator links a dedicated agent after confirming its number. This never buys a line.
 const {clean,body,bearer,safeEqual}=require('../lib/core');
 const db=require('../lib/store');
+const {resolveSignupStorage}=require('../lib/signup-store');
 module.exports=async(req,res)=>{
   if(require('../lib/preview')())return res.status(403).json({error:'preview_only'});
   res.setHeader('Cache-Control','private, no-store');
@@ -9,8 +10,15 @@ module.exports=async(req,res)=>{
   if(!pass||pass.length<20||!safeEqual(bearer(req),pass))return fail(401,'Check the operator password and server setup.');
   try{
     if(req.method==='GET'){
+      let signup_storage;
+      try{
+        const resolved=resolveSignupStorage();
+        signup_storage={mode:resolved.mode,explicit:resolved.explicit};
+      }catch(e){
+        signup_storage={mode:null,error:e?.code||'signup_storage_not_configured'};
+      }
       const {rows,next}=await db.listRequests(req.query?.cursor);
-      return res.status(200).json({ok:true,rows,next,voice:!!process.env.RETELL_API_KEY,
+      return res.status(200).json({ok:true,rows,next,signup_storage,voice:!!process.env.RETELL_API_KEY,
         notices:!!(process.env.NM_EMAIL_FROM&&process.env.RESEND_API_KEY)});
     }
     if(req.method!=='POST')return fail(405,'Unsupported request.');
