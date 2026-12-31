@@ -2,6 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert');
 const crypto = require('crypto');
 const { verifyRetell, callFromRetell, safeEqual } = require('../lib/core');
+const pg = require('../lib/core');
+const sent=[];
+pg.rpc=async(name,args)=>{sent.push([name,args]);return {new:true,business:'Test',owner_email:'qa@example.invalid'}};
 const hook = require('../api/retell-webhook');
 const dashboard = require('../api/dashboard');
 const provision = require('../api/provision');
@@ -26,18 +29,15 @@ test('call mapping prefers the callback number the caller gave', () => {
 
 test('webhook rejects unsigned and saves signed calls once analyzed', async () => {
   process.env.RETELL_API_KEY = 'k'; process.env.NM_SERVER_SECRET = 's';
-  process.env.SUPABASE_URL = 'http://db'; process.env.SUPABASE_PUBLISHABLE_KEY = 'p';
-  const sent = [];
-  global.fetch = async (u, o) => { sent.push([u, JSON.parse(o.body)]); return { ok: true, text: async () => '{"new":true,"business":"B","owner_email":"o@x.co"}' }; };
   const raw = JSON.stringify({ event: 'call_analyzed', call: { call_id: 'c1', agent_id: 'a1' } });
   let r = res(); await hook(req('POST', {}, raw), r); assert.equal(r.code, 401); assert.equal(sent.length, 0);
   r = res(); await hook(req('POST', { 'x-retell-signature': sign(raw, 'k', Date.now()) }, raw), r);
-  assert.equal(r.code, 204); assert.equal(sent[0][0], 'http://db/rest/v1/rpc/nm_save_call'); assert.equal(sent[0][1].p_agent_id, 'a1');
+  assert.equal(r.code, 204); assert.equal(sent[0][0], 'nm_save_call'); assert.equal(sent[0][1].p_agent_id, 'a1');
 });
 
 test('dashboard and provisioning refuse strangers', async () => {
   let r = res(); await dashboard(req('GET', {}, null), r); assert.equal(r.code, 401);
-  process.env.NM_ADMIN_PASSWORD = 'right';
+  process.env.NM_ADMIN_PASSWORD = 'right'.repeat(6);
   r = res(); await provision(req('POST', { authorization: 'Bearer wrong' }, null, { body: {} }), r); assert.equal(r.code, 401);
   assert.ok(safeEqual('a', 'a') && !safeEqual('a', 'b'));
 });

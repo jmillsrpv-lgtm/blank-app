@@ -37,7 +37,7 @@ if (require('./lib/preview')()) {
   const index = path.join(out, 'index.html');
   const html = fs.readFileSync(index, 'utf8')
     .replace('<head>', '<head><meta name="robots" content="noindex">')
-    .replace('We’ll email you to arrange a guided setup. No payment required.',
+    .replace('Jake will contact you about a test call. No charge or subscription.',
       'Preview only. This form does not submit or save your information.')
     .replace('<form id="signup">', '<form id="signup" data-preview>');
   fs.writeFileSync(index, html);

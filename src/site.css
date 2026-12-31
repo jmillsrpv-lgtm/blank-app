@@ -234,8 +234,12 @@ article h2 {
     font-size: 13px;
     gap: 10px;
   }
-  header nav a {
+  header nav button[data-pilot] {
     display: none;
+  }
+  header nav a {
+    color: var(--red);
+    padding-block: 12px;
   }
   .hero {
     display: block;

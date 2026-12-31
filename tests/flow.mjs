@@ -77,7 +77,7 @@ export async function checkFlow(db) {
     return res.data;
   }
   try {
-    const owner = await invoke(provision, "operator", {
+    const owner = await invoke(provision, "operator-test-password-2026", {
       name: "Staging",
       owner_email: "test@example.com",
     });

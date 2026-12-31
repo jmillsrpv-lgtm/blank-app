@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#172b2b;--muted:#546967;--rule:#cddad5;--green:#165d4c}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 100% 0,#d5eae3,transparent 55%),#f5f4ed;font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+main,header{width:min(920px,92%);margin:auto}
+header,.row,nav,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.row{justify-content:space-between}
+header{padding:23px 0;border-bottom:1px solid var(--rule)}
+a{color:var(--green);font-weight:650;text-underline-offset:4px}
+.brand{font:700 24px Georgia,serif;text-decoration:none;color:var(--ink);letter-spacing:-1px}
+.brand:before{content:"";display:inline-block;width:16px;height:16px;border-radius:4px;background:#da513c;transform:rotate(-12deg);margin-right:9px}
+h1,h2,p{margin:0;overflow-wrap:anywhere}
+h1{font:500 clamp(36px,5vw,54px)/1.1 Georgia,serif;letter-spacing:-.045em;margin:32px 0 12px}
+h2{font:600 21px/1.2 Georgia,serif}
+p,.meta,small{color:var(--muted)}
+p{margin:9px 0}
+article,form,.panel{background:#ffffffeb;padding:23px;border:1px solid #e0e6e0;border-radius:16px;box-shadow:0 6px 18px #11291f06;margin:14px 0}
+#list{margin-bottom:14px}
+nav{margin:22px 0 16px}
+button,input,.act{font:inherit;border:1px solid var(--rule);border-radius:9px;min-height:45px;color:var(--ink);background:white;padding:10px 15px;touch-action:manipulation}
+button,.act{font-weight:600;cursor:pointer;text-decoration:none}
+button:hover,.act:hover{box-shadow:0 2px 8px #08231a20}
+button:disabled{opacity:.6}
+[aria-pressed=true],.act,form button{background:var(--green);color:white;border-color:var(--green)}
+label{display:block;color:var(--muted);font-size:15px;margin:15px 0}
+input{width:100%;font-size:16px;margin-top:4px}
+.tools{margin-top:17px}
+.urgent{border-left:5px solid #c64227}
+.urgent strong,[role=alert]{color:#aa341e}
+.meta{font-size:14px}
+main{padding-bottom:54px}
+summary{font-weight:600;cursor:pointer;padding:10px 0}
+.demo{background:#fce1cb;color:#6a351e;padding:12px 16px;border-radius:9px;margin-top:20px}
+@media(max-width:540px){article,form,.panel{padding:17px}nav{gap:5px}button,.act{font-size:14px;padding:10px 11px}.tools>*{flex:auto;text-align:center}header{padding:16px 0}h1{margin-top:23px}}
+[hidden]{display:none!important}
+code{overflow-wrap:anywhere;font-size:14px}

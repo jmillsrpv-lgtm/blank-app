@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
       !verifyRetell(
         raw,
         req.headers["x-retell-signature"],
-        process.env.RETELL_API_KEY,
+        process.env.RETELL_WEBHOOK_SECRET || process.env.RETELL_API_KEY,
       )
     )
       return res.status(401).end();
