@@ -264,6 +264,11 @@ function render(){
     const top=el('div','','row');
     top.append(el('h2',c.caller_name||'Unknown caller'),el('span',new Date(c.started_at||c.received).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}),'meta'));
     box.append(top,el('strong',c.handled?'Handled':c.urgent?'Call back first':'To call'),el('p',c.need||c.summary||'No details provided'));
+    if(!c.notified&&(c.notify_status==='uncertain'||c.notify_status==='failed')){
+      const alertRow=el('p',c.notify_status==='uncertain'?'Email alert status uncertain — verify in your email before relying on it.':'Email alert failed to deliver.', 'meta');
+      alertRow.setAttribute('role','status');
+      box.append(alertRow);
+    }
     if(c.summary&&c.need&&c.summary!==c.need){const d=el('details','');d.append(el('summary','Call summary'),el('p',c.summary));box.append(d)}
     const tools=el('div','','tools'),phone=(c.from_number||'').replace(/[ ().-]/g,'');
     if(!demo&&/^\+?\d{7,15}$/.test(phone)){const a=el('a','Call '+c.from_number,'act');a.href='tel:'+phone;tools.append(a)}
@@ -275,7 +280,18 @@ function render(){
       catch(e){$('error').textContent=e.message;change.disabled=false}
       finally{busy=false}
     };
-    tools.append(change);box.append(tools);$('list').append(box);
+    tools.append(change);
+    if(!demo&&!c.notified&&(c.notify_status==='uncertain'||c.notify_status==='failed')){
+      const ack=el('button','Acknowledge alert');
+      ack.onclick=async()=>{
+        if(busy)return;busy=true;ack.disabled=true;$('error').textContent='';
+        try{await request('POST',{call:c.id,acknowledge_alert:true});c.notified=true;c.notify_status='sent';render()}
+        catch(e){$('error').textContent=e.message;ack.disabled=false}
+        finally{busy=false}
+      };
+      tools.append(ack);
+    }
+    box.append(tools);$('list').append(box);
   }
   $('more').hidden=!next;
 }

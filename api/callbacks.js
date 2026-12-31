@@ -15,7 +15,12 @@ module.exports=async(req,res)=>{
     }
     if(req.method==='POST'){
       const b=body(req);
-      if(!db.validId(b?.call)||typeof b.handled!=='boolean')return fail(400);
+      if(!db.validId(b?.call))return fail(400);
+      if(b.acknowledge_alert===true){
+        if(!await db.finishCallNotification(biz,b.call,{status:'sent',providerId:'owner_acknowledged'}))return fail(404);
+        return res.status(200).json({ok:true,acknowledged:true});
+      }
+      if(typeof b.handled!=='boolean')return fail(400);
       if(!await db.change(biz,b.call,{handled:b.handled}))return fail(404);
       return res.status(200).json({ok:true});
     }

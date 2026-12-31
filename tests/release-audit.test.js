@@ -602,9 +602,170 @@ test("Inbound Twilio webhook and worker route enforce auth, signature, method, c
     await workerRoute(makeReq("POST", { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } }), r);
     assert.equal(r.code, 200);
     assert.deepEqual(r.data, { errors: [] });
+
+    // Twilio shared-key HMAC-SHA256 support
+    const sharedKey = "twilio-shared-signing-key-256";
+    const sig256 = crypto
+      .createHmac("sha256", sharedKey)
+      .update(targetUrl + "BodySTOPFrom+16015550122To+16015550177", "utf8")
+      .digest("base64");
+    assert.equal(core.verifyTwilioSignature(sharedKey, sig256, targetUrl, body, "sha256"), true);
+    assert.equal(core.verifyTwilioSignature(sharedKey, sig256, targetUrl, body, "sha1"), false);
+    delete process.env.TWILIO_AUTH_TOKEN;
+    process.env.TWILIO_WEBHOOK_SHARED_KEY = sharedKey;
+    process.env.TWILIO_WEBHOOK_SIG_ALG = "sha256";
+    r = makeRes();
+    await inboundRoute(makeReq("POST", { headers: { "x-twilio-signature": sig256 }, body }), r);
+    assert.equal(r.code, 200);
+    assert.equal(r.sentBody, "<Response/>");
   } finally {
     workerLib.work = prevWork;
     workerLib.runBusiness = prevRunBusiness;
+    process.env = prevEnv;
+  }
+});
+
+test("Owner can explicitly acknowledge uncertain/failed email alerts via /api/callbacks (tenant-scoped) and scheduled worker runs calendar maintenance cleanly", async () => {
+  const prevEnv = { ...process.env };
+  const prevFetch = global.fetch;
+  const prevWork = workerLib.work;
+  const prevRunBusiness = workerLib.runBusiness;
+  const blobDouble = makeBlobDouble();
+  blobDouble.install();
+
+  const callbacksRoute = require("../api/callbacks");
+  const sched = require("../lib/scheduling");
+  const cstore = require("../lib/calendar-store");
+
+  process.env.NM_CALENDAR_KEY = "k".repeat(64);
+  process.env.NM_PUBLIC_URL = "https://maint.example.invalid";
+  process.env.CRON_SECRET = "m".repeat(32);
+  process.env.NM_CALENDAR_MAINTENANCE = "true";
+  delete process.env.VERCEL;
+  delete process.env.VERCEL_ENV;
+
+  try {
+    // 1. Owner alert acknowledgement on /api/callbacks (strict tenant isolation)
+    const keyA = await store.connect({ name: "Biz A", owner_email: "a@example.invalid", phone_number: "+16015550301" }, "agent_ack_a");
+    const keyB = await store.connect({ name: "Biz B", owner_email: "b@example.invalid", phone_number: "+16015550302" }, "agent_ack_b");
+    const saved = await store.saveCall("agent_ack_a", { retell_call_id: "call_unc_1", caller_name: "Alex" }, "+16015550301");
+    await store.finishCallNotification(saved.biz, saved.call.id, { status: "uncertain", error: "dedup_window_expired" });
+
+    // Cross-tenant acknowledge rejected 404
+    let r = makeRes();
+    await callbacksRoute(
+      makeReq("POST", { headers: { authorization: `Bearer ${keyB}` }, body: { call: saved.call.id, acknowledge_alert: true } }),
+      r,
+    );
+    assert.equal(r.code, 404);
+
+    // Owner acknowledge succeeds 200 and marks notified=true, notify_status='sent'
+    r = makeRes();
+    await callbacksRoute(
+      makeReq("POST", { headers: { authorization: `Bearer ${keyA}` }, body: { call: saved.call.id, acknowledge_alert: true } }),
+      r,
+    );
+    assert.equal(r.code, 200);
+    assert.equal(r.data.acknowledged, true);
+    const afterAck = (await store.calls(saved.biz)).rows[0];
+    assert.equal(afterAck.notified, true);
+    assert.equal(afterAck.notify_status, "sent");
+
+    // Verify inbox.js contains XSS-safe uncertain-alert UI & acknowledge_alert call
+    const inboxJs = fs.readFileSync(path.join(ROOT, "src", "inbox.js"), "utf8");
+    assert.match(inboxJs, /acknowledge_alert:true/);
+    assert.match(inboxJs, /Acknowledge alert/);
+    assert.doesNotMatch(inboxJs, /\.innerHTML\s*=/);
+
+    // 2. Scheduled worker runs calendar maintenance: renews expiring Google watch channel & syncs connected tenant
+    const bizA = await store.owner(keyA);
+    const nowMs = Date.parse("2027-01-10T12:00:00.000Z");
+    const watchCalls = [];
+    const syncCalls = [];
+    const jsonResp = (obj, status = 200) => ({
+      ok: status >= 200 && status < 300,
+      status,
+      async text() {
+        return JSON.stringify(obj);
+      },
+      async json() {
+        return obj;
+      },
+    });
+    global.fetch = async (url, opts) => {
+      const u = String(url);
+      if (u.includes("/channels/stop")) {
+        return jsonResp({});
+      }
+      if (u.includes("/events/watch")) {
+        watchCalls.push(JSON.parse(opts.body));
+        return jsonResp({
+          id: "ch_new",
+          resourceId: "res_new",
+          expiration: String(nowMs + 7 * 86400 * 1000),
+        });
+      }
+      if (u.includes("/events?") || u.endsWith("/events")) {
+        syncCalls.push(u);
+        return jsonResp({ items: [], nextSyncToken: "sync_tok_2" });
+      }
+      if (u.includes("/freeBusy")) {
+        return jsonResp({ calendars: { primary: { busy: [] } } });
+      }
+      throw new Error("unexpected_fetch_" + u);
+    };
+
+    const cfgRes = await sched.configureBusiness(
+      bizA,
+      {
+        provider: "google",
+        enabled: true,
+        timezone: "America/Chicago",
+        google: {
+          calendar_id: "primary",
+          access_token: "tok_maint_valid",
+          expires_at: new Date(nowMs + 3600 * 1000).toISOString(),
+        },
+        verify: true,
+      },
+      { nowMs, fetchImpl: global.fetch },
+    );
+    assert.equal(cfgRes.verified, true);
+    // Simulate watch channel expiring in 2 hours (< 24h threshold) and stale last_sync_at
+    const currentCfg = await cstore.getConfig(bizA.id);
+    await cstore.saveConfig(bizA.id, {
+      ...currentCfg,
+      last_sync_at: new Date(nowMs - 2 * 3600 * 1000).toISOString(),
+      google: {
+        ...currentCfg.google,
+        channel_id: "ch_old",
+        resource_id: "res_old",
+        watch_expiration: new Date(nowMs + 2 * 3600 * 1000).toISOString(),
+      },
+    });
+
+    const maint = await sched.runCalendarMaintenance({ nowMs, fetchImpl: global.fetch });
+    assert.equal(maint.processed, 1);
+    assert.equal(maint.renewed, 1);
+    assert.equal(maint.synced, 1);
+    assert.equal(maint.errors, 0);
+    assert.equal(watchCalls.length, 1);
+    assert.equal(watchCalls[0].address, "https://maint.example.invalid/api/calendar-webhook?provider=google");
+    assert.ok(syncCalls.length >= 1);
+
+    // Worker endpoint runs calendar maintenance alongside Postgres worker
+    workerLib.work = async () => [];
+    workerLib.runBusiness = async () => [];
+    r = makeRes();
+    await workerRoute(makeReq("POST", { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } }), r);
+    assert.equal(r.code, 200);
+    assert.deepEqual(r.data.errors, []);
+    assert.ok(r.data.calendar);
+    assert.equal(r.data.calendar.processed, 1);
+  } finally {
+    workerLib.work = prevWork;
+    workerLib.runBusiness = prevRunBusiness;
+    global.fetch = prevFetch;
     process.env = prevEnv;
   }
 });

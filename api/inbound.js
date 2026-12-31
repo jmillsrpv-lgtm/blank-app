@@ -9,8 +9,14 @@ module.exports = async (req, res) => {
     res.setHeader("Allow", "POST");
     return res.status(405).end();
   }
-  const { TWILIO_AUTH_TOKEN, NM_PUBLIC_URL, TWILIO_FROM } = process.env;
-  if (!TWILIO_AUTH_TOKEN || !NM_PUBLIC_URL || !TWILIO_FROM) {
+  const {
+    TWILIO_AUTH_TOKEN,
+    TWILIO_WEBHOOK_SHARED_KEY,
+    TWILIO_WEBHOOK_SIG_ALG,
+    NM_PUBLIC_URL,
+    TWILIO_FROM,
+  } = process.env;
+  if ((!TWILIO_AUTH_TOKEN && !TWILIO_WEBHOOK_SHARED_KEY) || !NM_PUBLIC_URL || !TWILIO_FROM) {
     return res.status(503).end();
   }
   let targetUrl;
@@ -22,16 +28,17 @@ module.exports = async (req, res) => {
     return res.status(503).end();
   }
   const params = req.body && typeof req.body === "object" ? req.body : null;
-  if (
-    !params ||
-    params.To !== TWILIO_FROM ||
-    !core.verifyTwilioSignature(
-      TWILIO_AUTH_TOKEN,
-      req.headers?.["x-twilio-signature"] || "",
-      targetUrl,
-      params,
-    )
-  ) {
+  const sig = req.headers?.["x-twilio-signature"] || "";
+  const sharedAlg =
+    String(TWILIO_WEBHOOK_SIG_ALG || "sha256").toLowerCase() === "sha1"
+      ? "sha1"
+      : "sha256";
+  const sigOk =
+    (TWILIO_WEBHOOK_SHARED_KEY &&
+      core.verifyTwilioSignature(TWILIO_WEBHOOK_SHARED_KEY, sig, targetUrl, params, sharedAlg)) ||
+    (TWILIO_AUTH_TOKEN &&
+      core.verifyTwilioSignature(TWILIO_AUTH_TOKEN, sig, targetUrl, params, "sha1"));
+  if (!params || params.To !== TWILIO_FROM || !sigOk) {
     return res.status(403).end();
   }
   const phone = worker.digits(params.From);

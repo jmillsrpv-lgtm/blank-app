@@ -231,6 +231,27 @@ begin
       raise exception 'invalid notify_finish status';
     end if;
 
+  elsif op = 'notify_unresolved' then
+    return coalesce((select jsonb_agg(to_jsonb(x)) from (
+      select id, business_id, retell_call_id, caller_name, from_number,
+             notify_status, notify_attempts, notify_attempted_at, notify_error
+      from public.nm_calls
+      where notify_status in ('failed', 'uncertain')
+      order by notify_attempted_at asc nulls first
+      limit 100
+    ) x), '[]'::jsonb);
+
+  elsif op = 'notify_ack' then
+    v_now := coalesce((p->>'now')::timestamptz, now());
+    update public.nm_calls
+    set notified = true,
+        notify_status = 'sent',
+        notify_sent_at = coalesce(notify_sent_at, v_now),
+        notify_provider_id = coalesce(notify_provider_id, 'operator_acknowledged'),
+        notify_error = null
+    where retell_call_id = p->>'call';
+    return to_jsonb(found);
+
   elsif op = 'list' then
     return coalesce((select jsonb_agg(to_jsonb(x)) from (
       select id, name, business_type, hours, questions, retell_llm_id, owner_email, rules, stripe_account, published, digest_day
@@ -280,8 +301,35 @@ begin
   return to_jsonb(found);
 end $$;
 
+create or replace function public.nm_dashboard(p_key text, p_days int default 7) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare b public.nm_businesses; since timestamptz;
+begin
+  select * into b from public.nm_businesses where access_key_sha256 = public.nm_hash(p_key) and active;
+  if b.id is null then return null; end if;
+  since := now() - make_interval(days => greatest(1, least(coalesce(p_days, 7), 90)));
+  return jsonb_build_object(
+    'business', jsonb_build_object(
+      'name', b.name, 'hours', b.hours, 'type', b.business_type,
+      'phone_number', b.phone_number, 'rules', b.rules, 'previous', b.previous_rules,
+      'connected', b.stripe_account is not null
+    ),
+    'calls', coalesce((select jsonb_agg(to_jsonb(x) order by started_at desc) from (
+      select id, caller_name, need, urgent, from_number, summary, transcript, started_at,
+             duration_seconds, handled, outcome, cents, appointment, invoice,
+             consent_at is not null as consent, sent, changed,
+             notified, notify_status, notify_error
+      from public.nm_calls
+      where business_id = b.id
+        and (changed >= since or started_at >= since or outcome in ('Waiting', 'Scheduled', 'Invoiced', 'Disputed'))
+    ) x), '[]'::jsonb)
+  );
+end $$;
+
 revoke all on function public.nm_save_call(text, text, jsonb) from public;
 grant execute on function public.nm_save_call(text, text, jsonb) to anon;
+revoke all on function public.nm_dashboard(text, int) from public;
+grant execute on function public.nm_dashboard(text, int) to anon;
 revoke all on function public.zl_worker(text, text, jsonb) from public;
 grant execute on function public.zl_worker(text, text, jsonb) to anon;
 commit;

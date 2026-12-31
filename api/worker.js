@@ -1,5 +1,6 @@
 const { safeEqual, bearer } = require("../lib/core");
 const worker = require("../lib/worker");
+const sched = require("../lib/scheduling");
 module.exports = async (req, res) => {
   if (require("../lib/preview")())
     return res.status(403).json({ error: "preview_only" });
@@ -24,6 +25,20 @@ module.exports = async (req, res) => {
   } catch {
     errors.push("database");
   }
+  let calendar;
+  if (
+    process.env.BLOB_READ_WRITE_TOKEN ||
+    process.env.NM_CALENDAR_MAINTENANCE === "true"
+  ) {
+    try {
+      calendar = await sched.runCalendarMaintenance();
+      if (calendar && calendar.errors > 0) errors.push("calendar_maintenance");
+    } catch {
+      errors.push("calendar_maintenance");
+    }
+  }
   if (errors.length) console.error("worker", errors);
-  return res.status(errors.length ? 502 : 200).json({ errors });
+  return res
+    .status(errors.length ? 502 : 200)
+    .json({ errors, ...(calendar ? { calendar } : {}) });
 };
