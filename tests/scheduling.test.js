@@ -644,6 +644,7 @@ test("Calendly per-business booking, missing-detail fallback, uncertain outcome 
       start_utc: "2027-01-05T15:00:00Z",
       caller_name: "Sam Rivera",
       caller_email: "sam@example.invalid",
+      caller_timezone: "America/New_York",
       confirmed: true,
     },
     "call_timeout_1",
@@ -660,6 +661,7 @@ test("Calendly per-business booking, missing-detail fallback, uncertain outcome 
       start_utc: "2027-01-05T15:00:00Z",
       caller_name: "Sam Rivera",
       caller_email: "sam@example.invalid",
+      caller_timezone: "America/New_York",
       confirmed: true,
     },
     "call_ok_1",
@@ -793,6 +795,7 @@ test("Google 409 idempotent recovery, uncertain sync reconciliation, external re
     }
     const evMatch = u.pathname.match(/\/events\/([^/]+)$/);
     if (evMatch && (!opts.method || opts.method === "GET")) {
+      if (mode === "timeout_after_write") return jsonResp(503, { error: { code: 503 } });
       const ev = events.get(decodeURIComponent(evMatch[1]));
       return ev ? jsonResp(200, ev) : jsonResp(404, {});
     }
@@ -853,6 +856,7 @@ test("Google 409 idempotent recovery, uncertain sync reconciliation, external re
   assert.equal(timedOut.data.status, "uncertain");
   assert.equal(timedOut.data.sync_status, "needs_reconciliation");
 
+  mode = "normal";
   const syncReconcile = await invoke(calendarApi, { method: "POST", key, body: { action: "sync" } });
   assert.equal(syncReconcile.code, 200);
   assert.equal(syncReconcile.data.updated, 1);
@@ -1010,6 +1014,7 @@ test("Calendly sync reconciliation of uncertain booking, duplicate webhook dedup
       start_utc: "2027-01-07T18:00:00Z",
       caller_name: "Jamie",
       caller_email: "jamie@example.invalid",
+      caller_timezone: "America/Los_Angeles",
       confirmed: true,
     },
     "call_race_409",
@@ -1025,6 +1030,7 @@ test("Calendly sync reconciliation of uncertain booking, duplicate webhook dedup
       start_utc: "2027-01-07T18:00:00Z",
       caller_name: "Jamie",
       caller_email: "jamie@example.invalid",
+      caller_timezone: "America/Los_Angeles",
       confirmed: true,
     },
     "call_race_503",
@@ -1054,4 +1060,432 @@ test("Calendly sync reconciliation of uncertain booking, duplicate webhook dedup
   const second = await invoke(webhookApi, { method: "POST", query: { provider: "calendly" }, raw: hookBody, headers: { "calendly-webhook-signature": sig } });
   assert.equal(second.code, 200);
   assert.equal(second.data.duplicate, true);
+});
+
+test("Google official-doc acceptance: read-back on uncertain write, 409 mismatch conflict, pagination checkpoint safety, scoped 410, channel renewal, external overlap conflict", async (t) => {
+  setupEnv(t);
+  makeMemoryBlob();
+  process.env.NM_PUBLIC_URL = "https://never-miss.example.invalid";
+
+  const key = await store.connect(
+    { name: "Summit Electrical", owner_email: "elec@example.invalid", phone_number: "+16015550666" },
+    "agent_elec",
+  );
+  await invoke(calendarApi, {
+    method: "POST",
+    key,
+    body: {
+      action: "configure",
+      provider: "google",
+      enabled: true,
+      timezone: "America/Chicago",
+      duration_minutes: 60,
+      lead_minutes: 0,
+      google: {
+        calendar_id: "elec@example.invalid",
+        access_token: "elec-tok",
+        refresh_token: "elec-ref",
+        expires_at: "2099-01-01T00:00:00.000Z",
+        channel_id: "chan-old-1",
+        resource_id: "res-old-1",
+        channel_token: "old-channel-token-12345678",
+        watch_expiration: new Date(Date.now() + 3600_000).toISOString(), // expiring within 24h -> needs renewal
+      },
+    },
+  });
+
+  // Redacted GET surfaces channel_needs_renewal: true
+  const initialGet = await invoke(calendarApi, { method: "GET", key });
+  assert.equal(initialGet.data.config.google.channel_needs_renewal, true);
+
+  const remoteEvents = new Map();
+  let insertBehavior = "504_but_saved";
+  let syncMode = "paginated_fail_page2";
+  let stoppedChannels = [];
+  let watchCalls = 0;
+  let last410FullUrl = null;
+  let listCalls = 0;
+
+  global.fetch = async (url, opts = {}) => {
+    const u = new URL(url);
+    if (u.pathname === "/calendar/v3/freeBusy") {
+      return jsonResp(200, { calendars: { "elec@example.invalid": { busy: [] } } });
+    }
+    if (u.pathname.endsWith("/events/watch") && opts.method === "POST") {
+      watchCalls++;
+      const body = JSON.parse(opts.body);
+      assert.equal(body.type, "web_hook");
+      assert.equal(body.address, "https://never-miss.example.invalid/api/calendar-webhook?provider=google");
+      return jsonResp(200, {
+        id: body.id,
+        resourceId: "res-new-" + watchCalls,
+        expiration: String(Date.now() + 7 * 86400_000),
+      });
+    }
+    if (u.pathname === "/calendar/v3/channels/stop" && opts.method === "POST") {
+      stoppedChannels.push(JSON.parse(opts.body));
+      return jsonResp(204, null);
+    }
+    if (u.pathname.endsWith("/events") && opts.method === "POST") {
+      const ev = JSON.parse(opts.body);
+      if (insertBehavior === "504_but_saved") {
+        remoteEvents.set(ev.id, { ...ev, status: "confirmed", htmlLink: "https://calendar.google.com/e/" + ev.id });
+        return jsonResp(504, { error: { code: 504 } });
+      }
+      if (insertBehavior === "409_mismatch_collision") {
+        // Colliding event belongs to a different booking/call -> must NOT claim confirmed!
+        remoteEvents.set(ev.id, {
+          id: ev.id,
+          status: "confirmed",
+          start: { dateTime: "2027-02-01T10:00:00-06:00" },
+          end: { dateTime: "2027-02-01T11:00:00-06:00" },
+          extendedProperties: { private: { nm_business_id: "other-biz", nm_call_id: "other-call" } },
+        });
+        return jsonResp(409, { error: { code: 409 } });
+      }
+      remoteEvents.set(ev.id, { ...ev, status: "confirmed" });
+      return jsonResp(200, { ...ev, status: "confirmed" });
+    }
+    const evMatch = u.pathname.match(/\/events\/([^/]+)$/);
+    if (evMatch && (!opts.method || opts.method === "GET")) {
+      const ev = remoteEvents.get(decodeURIComponent(evMatch[1]));
+      return ev ? jsonResp(200, ev) : jsonResp(404, { error: { code: 404 } });
+    }
+    if (u.pathname.endsWith("/events") && (!opts.method || opts.method === "GET")) {
+      listCalls++;
+      const pageToken = u.searchParams.get("pageToken");
+      const syncToken = u.searchParams.get("syncToken");
+      if (syncMode === "paginated_fail_page2") {
+        if (!pageToken) {
+          return jsonResp(200, { items: [...remoteEvents.values()], nextPageToken: "pg2" });
+        }
+        return jsonResp(503, { error: { code: 503 } });
+      }
+      if (syncMode === "paginated_ok") {
+        if (!pageToken) {
+          return jsonResp(200, { items: [[...remoteEvents.values()][0]].filter(Boolean), nextPageToken: "pg2" });
+        }
+        return jsonResp(200, {
+          items: [
+            // External overlapping event written by someone else at the exact same slot!
+            {
+              id: "extwriter999",
+              status: "confirmed",
+              transparency: "opaque",
+              start: { dateTime: "2027-01-08T15:00:00Z" },
+              end: { dateTime: "2027-01-08T16:00:00Z" },
+            },
+          ],
+          nextSyncToken: "ckpt-after-page2",
+        });
+      }
+      if (syncMode === "410_scoped") {
+        if (syncToken) return jsonResp(410, { error: { code: 410 } });
+        last410FullUrl = u.toString();
+        assert.ok(u.searchParams.get("timeMin"), "410 full reconciliation must be timeMin-scoped");
+        assert.equal(u.searchParams.get("showDeleted"), "true");
+        return jsonResp(200, { items: [...remoteEvents.values()], nextSyncToken: "ckpt-post-410" });
+      }
+    }
+    throw new Error("unexpected fetch: " + url);
+  };
+
+  async function callRetell(args, callId) {
+    const raw = JSON.stringify({
+      name: "schedule_appointment",
+      call: { call_id: callId, agent_id: "agent_elec", to_number: "+16015550666", direction: "inbound" },
+      args,
+    });
+    return invoke(retellScheduleApi, {
+      method: "POST",
+      raw,
+      headers: { "x-retell-signature": signRetell(raw, "retell-test-secret") },
+    });
+  }
+
+  // 1. 409 mismatch collision is NEVER treated as confirmed booking
+  insertBehavior = "409_mismatch_collision";
+  const collision = await callRetell(
+    { action: "book", start_utc: "2027-01-08T14:00:00.000Z", caller_name: "Casey", confirmed: true },
+    "call_collision_1",
+  );
+  assert.equal(collision.data.booked, false);
+  assert.equal(collision.data.status, "uncertain");
+  assert.equal(collision.data.sync_status, "conflict_detected");
+
+  // 2. 504 on POST /events -> immediate read-back verifies Google actually saved our exact booking!
+  insertBehavior = "504_but_saved";
+  const readbackOk = await callRetell(
+    { action: "book", start_utc: "2027-01-08T15:00:00.000Z", caller_name: "Morgan", confirmed: true },
+    "call_readback_1",
+  );
+  assert.equal(readbackOk.data.booked, true);
+  assert.equal(readbackOk.data.status, "confirmed");
+  assert.equal(readbackOk.data.recovered_via_readback, true);
+  assert.equal(readbackOk.data.atomic_conflict_free, false);
+
+  // 3. Channel renewal registers new watch channel and stops old channel
+  const renewed = await invoke(calendarApi, { method: "POST", key, body: { action: "renew_channel" } });
+  assert.equal(renewed.code, 200);
+  assert.equal(renewed.data.ok, true);
+  assert.equal(watchCalls, 1);
+  assert.equal(stoppedChannels.length, 1);
+  assert.equal(stoppedChannels[0].id, "chan-old-1");
+  assert.equal(stoppedChannels[0].resourceId, "res-old-1");
+
+  // 4. Push notification with empty body & failed page-2 pagination does NOT advance syncToken OR webhook checkpoint!
+  // Configure a known channel token for testing empty-body push retry semantics cleanly
+  await invoke(calendarApi, {
+    method: "POST",
+    key,
+    body: {
+      action: "configure",
+      provider: "google",
+      enabled: true,
+      google: {
+        calendar_id: "elec@example.invalid",
+        channel_id: "chan-known-retry",
+        resource_id: "res-known-retry",
+        channel_token: "known-push-token-1234567890",
+      },
+    },
+  });
+  syncMode = "paginated_fail_page2";
+  const failPush = await invoke(webhookApi, {
+    method: "POST",
+    query: { provider: "google" },
+    raw: "",
+    headers: {
+      "x-goog-channel-id": "chan-known-retry",
+      "x-goog-channel-token": "known-push-token-1234567890",
+      "x-goog-resource-id": "res-known-retry",
+      "x-goog-resource-state": "exists",
+      "x-goog-message-number": "10",
+    },
+  });
+  assert.equal(failPush.code, 503);
+  const afterFail = await invoke(calendarApi, { method: "GET", key });
+  assert.equal(afterFail.data.config.google.has_sync_token, false, "syncToken must NOT advance on incomplete pagination");
+
+  // 5. Retry of SAME Google message-number (10) after page-2 recovers succeeds, advances checkpoint, AND detects external overlap conflict!
+  syncMode = "paginated_ok";
+  const retryPush = await invoke(webhookApi, {
+    method: "POST",
+    query: { provider: "google" },
+    raw: "",
+    headers: {
+      "x-goog-channel-id": "chan-known-retry",
+      "x-goog-channel-token": "known-push-token-1234567890",
+      "x-goog-resource-id": "res-known-retry",
+      "x-goog-resource-state": "exists",
+      "x-goog-message-number": "10",
+    },
+  });
+  assert.equal(retryPush.code, 200);
+  assert.equal(retryPush.data.duplicate, undefined);
+  assert.equal(retryPush.data.conflicts_detected, 1);
+
+  // Subsequent duplicate delivery of message-number 10 IS now deduplicated
+  const dupAfterSuccess = await invoke(webhookApi, {
+    method: "POST",
+    query: { provider: "google" },
+    raw: "",
+    headers: {
+      "x-goog-channel-id": "chan-known-retry",
+      "x-goog-channel-token": "known-push-token-1234567890",
+      "x-goog-resource-id": "res-known-retry",
+      "x-goog-resource-state": "exists",
+      "x-goog-message-number": "10",
+    },
+  });
+  assert.equal(dupAfterSuccess.code, 200);
+  assert.equal(dupAfterSuccess.data.duplicate, true);
+
+  const afterOk = await invoke(calendarApi, { method: "GET", key });
+  assert.equal(afterOk.data.config.google.has_sync_token, true);
+  const bConflicted = afterOk.data.bookings.find((b) => b.id === readbackOk.data.booking_id);
+  assert.equal(bConflicted.sync_status, "conflict_detected");
+  assert.ok(bConflicted.conflict_event_ids.includes("extwriter999"));
+
+  // 6. 410 Gone triggers timeMin-scoped full reconciliation
+  syncMode = "410_scoped";
+  const res410 = await invoke(calendarApi, { method: "POST", key, body: { action: "sync" } });
+  assert.equal(res410.code, 200);
+  assert.equal(res410.data.recovered_from_410, true);
+  assert.ok(last410FullUrl && last410FullUrl.includes("timeMin="));
+});
+
+test("Calendly official-doc acceptance: exact raw-byte HMAC, per-subscription key selection, stable event dedup across changing signatures, required email+timezone, Retell raw-body & retry read-back", async (t) => {
+  setupEnv(t);
+  makeMemoryBlob();
+
+  const key = await store.connect(
+    { name: "Café Verde Wellness", owner_email: "verde@example.invalid", phone_number: "+16015550777" },
+    "agent_verde",
+  );
+  const userUri = "https://api.calendly.com/users/USER_VERDE_1";
+  const eventTypeUri = "https://api.calendly.com/event_types/ET_VERDE_1";
+  const subKey1 = "calendly-sub-key-alpha-1234567890";
+  const subKey2 = "calendly-sub-key-beta-0987654321";
+
+  await invoke(calendarApi, {
+    method: "POST",
+    key,
+    body: {
+      action: "configure",
+      provider: "calendly",
+      enabled: true,
+      timezone: "America/New_York",
+      duration_minutes: 30,
+      calendly: {
+        event_type_uri: eventTypeUri,
+        user_uri: userUri,
+        access_token: "verde-tok",
+        webhook_subscriptions: [
+          { id: "sub_alpha", signing_key: subKey1 },
+          { id: "sub_beta", signing_key: subKey2 },
+        ],
+      },
+    },
+  });
+
+  let calendlyCalls = 0;
+  let forceFirstTimeout = true;
+  const remoteEvents = [];
+  global.fetch = async (url, opts = {}) => {
+    const u = new URL(url);
+    calendlyCalls++;
+    if (u.pathname === "/event_type_available_times") {
+      return jsonResp(200, {
+        collection: [{ status: "available", invitees_remaining: 1, start_time: "2027-01-09T15:00:00Z" }],
+      });
+    }
+    if (u.pathname === "/invitees" && opts.method === "POST") {
+      const evUri = "https://api.calendly.com/scheduled_events/EV_VERDE_1";
+      const invUri = evUri + "/invitees/INV_VERDE_1";
+      if (forceFirstTimeout) {
+        forceFirstTimeout = false;
+        // Created remotely right before network timeout
+        remoteEvents.push({
+          uri: evUri,
+          status: "active",
+          start_time: "2027-01-09T15:00:00Z",
+          invitee: { uri: invUri, email: "elena@example.invalid", name: "Elena Café" },
+        });
+        return jsonResp(504, { message: "timeout" });
+      }
+      return jsonResp(201, { resource: { uri: invUri, event: evUri } });
+    }
+    if (u.pathname === "/scheduled_events") {
+      return jsonResp(200, { collection: remoteEvents, pagination: { next_page_token: null } });
+    }
+    throw new Error("unexpected fetch: " + url);
+  };
+
+  // 1. Calendly booking requires BOTH caller_email AND caller_timezone (never invents timezone!)
+  const missingTzRaw = JSON.stringify({
+    name: "schedule_appointment",
+    call: { call_id: "c_v1", agent_id: "agent_verde", to_number: "+16015550777", direction: "inbound" },
+    args: {
+      action: "book",
+      start_utc: "2027-01-09T15:00:00Z",
+      caller_name: "Elena Café",
+      caller_email: "elena@example.invalid",
+      confirmed: true,
+    },
+  });
+  const missingTz = await invoke(retellScheduleApi, {
+    method: "POST",
+    raw: missingTzRaw,
+    headers: { "x-retell-signature": signRetell(missingTzRaw, "retell-test-secret") },
+  });
+  assert.equal(missingTz.data.booked, false);
+  assert.equal(missingTz.data.status, "needs_details");
+  assert.ok(missingTz.data.missing.includes("caller_timezone"));
+  assert.equal(calendlyCalls, 0);
+
+  // 2. Retell raw-body verification catches even a 1-space formatting tamper with same JSON semantics
+  const origRaw = JSON.stringify({
+    name: "schedule_appointment",
+    call: { call_id: "c_v2", agent_id: "agent_verde", to_number: "+16015550777", direction: "inbound" },
+    args: {
+      action: "book",
+      start_utc: "2027-01-09T15:00:00Z",
+      caller_name: "Elena Café",
+      caller_email: "elena@example.invalid",
+      caller_timezone: "America/New_York",
+      confirmed: true,
+    },
+  });
+  const tamperedWhitespace = origRaw + " ";
+  const tamperRes = await invoke(retellScheduleApi, {
+    method: "POST",
+    raw: tamperedWhitespace,
+    headers: { "x-retell-signature": signRetell(origRaw, "retell-test-secret") },
+  });
+  assert.equal(tamperRes.code, 401);
+
+  // 3. First attempt times out -> uncertain; Retell retry recovers via read-back without duplicate POST /invitees!
+  const firstTry = await invoke(retellScheduleApi, {
+    method: "POST",
+    raw: origRaw,
+    headers: { "x-retell-signature": signRetell(origRaw, "retell-test-secret") },
+  });
+  assert.equal(firstTry.data.booked, false);
+  assert.equal(firstTry.data.status, "uncertain");
+
+  const retryRes = await invoke(retellScheduleApi, {
+    method: "POST",
+    raw: origRaw,
+    headers: { "x-retell-signature": signRetell(origRaw, "retell-test-secret") },
+  });
+  assert.equal(retryRes.data.booked, true);
+  assert.equal(retryRes.data.status, "confirmed");
+  assert.equal(retryRes.data.replayed, true);
+  assert.equal(retryRes.data.recovered_via_readback, true);
+
+  // 4. Calendly webhook with UTF-8 multi-byte raw body, selecting sub_beta's key, and deduplicating retry with NEW timestamp & NEW signature!
+  const utf8Raw = JSON.stringify({
+    event: "invitee.canceled",
+    created_at: "2027-01-09T12:00:00Z",
+    created_by: userUri,
+    payload: {
+      uri: "https://api.calendly.com/scheduled_events/EV_VERDE_1/invitees/INV_VERDE_1",
+      event: "https://api.calendly.com/scheduled_events/EV_VERDE_1",
+      name: "Elena Café — reschedule",
+      rescheduled: false,
+    },
+  });
+  const nowSec = Math.floor(Date.now() / 1000);
+  // Signing with subKey1 against ?subscription=sub_beta MUST fail (wrong subscription key!)
+  const wrongSub = await invoke(webhookApi, {
+    method: "POST",
+    query: { provider: "calendly", subscription: "sub_beta" },
+    raw: utf8Raw,
+    headers: { "calendly-webhook-signature": signCalendly(utf8Raw, subKey1, nowSec) },
+  });
+  assert.equal(wrongSub.code, 401);
+
+  // Delivery 1 signed with subKey2 at t=nowSec-5 -> accepted & matched
+  const sig1 = signCalendly(utf8Raw, subKey2, nowSec - 5);
+  const del1 = await invoke(webhookApi, {
+    method: "POST",
+    query: { provider: "calendly", subscription: "sub_beta" },
+    raw: utf8Raw,
+    headers: { "calendly-webhook-signature": sig1 },
+  });
+  assert.equal(del1.code, 200);
+  assert.equal(del1.data.matched, true);
+
+  // Delivery 2 of SAME event with DIFFERENT timestamp (nowSec) & DIFFERENT signature -> deduplicated by stable event identity!
+  const sig2 = signCalendly(utf8Raw, subKey2, nowSec);
+  assert.notEqual(sig1, sig2);
+  const del2 = await invoke(webhookApi, {
+    method: "POST",
+    query: { provider: "calendly", subscription: "sub_beta" },
+    raw: utf8Raw,
+    headers: { "calendly-webhook-signature": sig2 },
+  });
+  assert.equal(del2.code, 200);
+  assert.equal(del2.data.duplicate, true);
 });

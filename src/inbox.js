@@ -46,6 +46,7 @@ function renderCalendar(){
     'Time zone: '+(cfg.timezone||'America/Chicago'),
     'Sync: '+(cfg.last_sync_status||'idle')
   ];
+  if(cfg.google&&cfg.google.channel_needs_renewal)statusBits.push('Push channel needs renewal');
   if(cfg.last_sync_error)statusBits.push('Check: '+cfg.last_sync_error);
   $('cal-status').textContent=statusBits.join(' · ');
   const list=$('cal-bookings');
@@ -56,7 +57,7 @@ function renderCalendar(){
     return;
   }
   for(const b of items){
-    const needsCheck=b.status==='uncertain'||b.sync_status==='needs_reconciliation';
+    const needsCheck=b.status==='uncertain'||b.sync_status==='needs_reconciliation'||b.sync_status==='conflict_detected';
     const card=el('article','',needsCheck?'urgent':'');
     const top=el('div','','row');
     const when=b.start_utc?new Date(b.start_utc).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short',timeZone:b.timezone||undefined}):'Unconfirmed time';

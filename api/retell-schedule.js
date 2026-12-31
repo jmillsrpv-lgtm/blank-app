@@ -1,7 +1,7 @@
 // Retell AI mid-call custom function endpoint for real per-business appointment scheduling.
 // Strictly verifies X-Retell-Signature and binds tenant identity to verified (call.agent_id, call.to_number).
 // Never trusts tenant or business_id supplied inside LLM args.
-const { verifyRetell, readRaw, clean } = require("../lib/core");
+const { verifyRetell, readRawBuffer, clean } = require("../lib/core");
 const cstore = require("../lib/calendar-store");
 const sched = require("../lib/scheduling");
 
@@ -16,20 +16,20 @@ module.exports = async (req, res) => {
   const secret = process.env.RETELL_WEBHOOK_SECRET || process.env.RETELL_API_KEY;
   if (!secret) return res.status(503).json({ ok: false, error: "retell_not_configured" });
 
-  let raw;
+  let rawBuf;
   try {
-    raw = await readRaw(req);
+    rawBuf = await readRawBuffer(req);
   } catch {
     return res.status(400).json({ ok: false, error: "invalid_body" });
   }
 
-  if (!verifyRetell(raw, req.headers["x-retell-signature"], secret)) {
+  if (!verifyRetell(rawBuf, req.headers["x-retell-signature"], secret)) {
     return res.status(401).json({ ok: false, error: "invalid_signature" });
   }
 
   let payload;
   try {
-    payload = JSON.parse(raw);
+    payload = JSON.parse(rawBuf.toString("utf8"));
   } catch {
     return res.status(400).json({ ok: false, error: "invalid_json" });
   }

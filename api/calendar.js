@@ -50,6 +50,12 @@ module.exports = async (req, res) => {
       return res.status(result.ok ? 200 : 503).json(result);
     }
 
+    if (action === "renew_channel") {
+      const result = await sched.renewGoogleChannel(biz);
+      if (result.httpStatus) return fail(result.httpStatus, result.error);
+      return res.status(200).json(result);
+    }
+
     if (action === "reschedule") {
       if (!cstore.validBookingId(data.booking_id)) return fail(400, "invalid_booking_id");
       const result = await sched.rescheduleAppointment(biz, data.booking_id, data, { requireConfirmed: false });
