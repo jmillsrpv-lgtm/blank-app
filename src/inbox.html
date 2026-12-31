@@ -1,12 +1,100 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Callbacks | {{BRAND}}</title><link rel="stylesheet" href="/work.css"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Callbacks &amp; Calendar | {{BRAND}}</title><link rel="stylesheet" href="/work.css"></head><body>
 <header><a class="brand" href="/">{{BRAND}}</a><a href="/#join" id="exit">Request a pilot</a></header>
 <main><div class="demo" hidden id="demo">Interactive sample. These calls are fictional and changes last only on this page.</div>
 <h1 id="business">Callback inbox</h1><p id="message" role="status">Opening inbox…</p>
 <nav id="filters" hidden aria-label="Filter calls"><button data-mode="open">To call</button><button data-mode="done">Handled</button><button data-mode="all">All calls</button><button id="refresh">Refresh</button></nav>
 <div id="list"></div><p id="error" role="alert"></p><button hidden id="more">Load older calls</button>
-<section id="calendar-panel" hidden aria-label="Calendar booking and sync">
-  <div class="row"><h2>Calendar booking &amp; sync</h2><button id="sync-cal" type="button">Sync calendar</button></div>
-  <p id="cal-status" class="meta"></p>
+<section id="calendar-panel" hidden aria-labelledby="cal-heading">
+  <div class="panel">
+    <div class="row">
+      <h2 id="cal-heading">Calendar booking &amp; sync</h2>
+      <span id="cal-badge" class="badge badge-disconnected" role="status" aria-live="polite">Disconnected</span>
+    </div>
+    <p id="cal-banner" class="meta" role="status" aria-live="polite" hidden></p>
+    <p id="cal-status" class="meta"></p>
+    <ul id="cal-reasons" class="reasons" hidden></ul>
+    <p id="cal-error" role="alert"></p>
+
+    <fieldset>
+      <legend>1. Connect your calendar provider</legend>
+      <label for="cal-provider">Calendar provider
+        <select id="cal-provider" name="provider">
+          <option value="none">None (callback fallback only)</option>
+          <option value="google">Google Calendar</option>
+          <option value="calendly">Calendly</option>
+        </select>
+      </label>
+      <p id="cal-scope-note" class="meta">Consent-based OAuth uses least-privilege scopes. Tokens are encrypted server-side and never shown here. Booking stays on callback fallback until your connection and settings are verified.</p>
+      <div class="tools">
+        <button id="cal-connect" type="button">Connect provider</button>
+        <button id="cal-discover" type="button" hidden>Load my calendars / event types</button>
+        <button id="sync-cal" type="button" hidden>Sync now</button>
+        <button id="cal-renew" type="button" hidden>Renew push channel</button>
+        <button id="cal-disconnect" type="button" class="danger" hidden>Disconnect calendar</button>
+      </div>
+    </fieldset>
+
+    <form id="cal-form" hidden>
+      <fieldset>
+        <legend>2. Configure &amp; verify booking settings</legend>
+        <div id="cal-google-fields" hidden>
+          <label for="cal-google-select">Choose your Google calendar
+            <select id="cal-google-select"></select>
+          </label>
+          <label for="cal-google-id">Google calendar ID
+            <input id="cal-google-id" name="calendar_id" placeholder="primary or calendar-id@group.calendar.google.com" autocomplete="off">
+          </label>
+        </div>
+        <div id="cal-calendly-fields" hidden>
+          <label for="cal-calendly-select">Choose your Calendly event type
+            <select id="cal-calendly-select"></select>
+          </label>
+          <label for="cal-calendly-uri">Calendly event type URI
+            <input id="cal-calendly-uri" name="event_type_uri" placeholder="https://api.calendly.com/event_types/..." autocomplete="off">
+          </label>
+        </div>
+
+        <label for="cal-tz">Business time zone (IANA)
+          <input id="cal-tz" name="timezone" list="iana-zones" required placeholder="America/Chicago" autocomplete="off">
+        </label>
+        <datalist id="iana-zones">
+          <option value="America/New_York"></option>
+          <option value="America/Chicago"></option>
+          <option value="America/Denver"></option>
+          <option value="America/Los_Angeles"></option>
+          <option value="America/Phoenix"></option>
+          <option value="America/Anchorage"></option>
+          <option value="Pacific/Honolulu"></option>
+          <option value="UTC"></option>
+        </datalist>
+
+        <div class="row">
+          <label for="cal-duration" style="flex:1">Appointment length (minutes)
+            <input id="cal-duration" name="duration_minutes" type="number" min="15" max="240" step="5" value="60" required>
+          </label>
+          <label for="cal-buffer" style="flex:1">Buffer between appointments (minutes)
+            <input id="cal-buffer" name="buffer_minutes" type="number" min="0" max="120" step="5" value="0" required>
+          </label>
+        </div>
+
+        <div id="cal-hours-wrap" hidden>
+          <p class="meta">Weekly booking availability (local business time)</p>
+          <div id="cal-hours-grid" class="hours-grid"></div>
+        </div>
+
+        <label class="check-row" for="cal-enabled">
+          <input id="cal-enabled" name="enabled" type="checkbox">
+          <span>Enable live phone booking after verification passes</span>
+        </label>
+        <p class="meta" id="cal-verify-help">Saving runs a live verification check against your selected calendar or event type. If verification fails or authorization expires, calls safely fall back to callback capture.</p>
+        <div class="tools">
+          <button id="cal-save" type="submit">Save &amp; verify connection</button>
+        </div>
+      </fieldset>
+    </form>
+  </div>
+
+  <h3>Recorded appointments</h3>
   <div id="cal-bookings"></div>
 </section></main>
 <script src="/inbox.js"></script></body></html>

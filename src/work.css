@@ -33,3 +33,20 @@ summary{font-weight:600;cursor:pointer;padding:10px 0}
 @media(max-width:540px){article,form,.panel{padding:17px}nav{gap:5px}button,.act{font-size:14px;padding:10px 11px}.tools>*{flex:auto;text-align:center}header{padding:16px 0}h1{margin-top:23px}}
 [hidden]{display:none!important}
 code{overflow-wrap:anywhere;font-size:14px}
+select{font:inherit;border:1px solid var(--rule);border-radius:9px;min-height:45px;color:var(--ink);background:white;padding:10px 12px;width:100%;margin-top:4px}
+fieldset{border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin:14px 0}
+legend{font-weight:650;color:var(--ink);padding:0 6px}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.01em}
+.badge-connected{background:#d7f1e6;color:#0e4c3d;border:1px solid #8ec9b5}
+.badge-needs_attention{background:#fdf0d5;color:#734500;border:1px solid #e3be76}
+.badge-expired{background:#fde2dd;color:#8e2212;border:1px solid #e39f93}
+.badge-disconnected{background:#eceee9;color:#415250;border:1px solid #c9d1cd}
+.check-row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.check-row input[type=checkbox]{width:20px;height:20px;min-height:20px;margin:0;flex:none}
+.hours-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.hours-day{border:1px solid var(--rule);border-radius:10px;padding:10px;background:#fafbf8}
+.hours-times{display:flex;gap:8px;align-items:center;margin-top:6px}
+.hours-times input[type=time]{min-height:38px;padding:6px 8px;margin-top:0}
+.reasons{margin:8px 0 0 18px;padding:0;color:#734500;font-size:14px}
+.danger{border-color:#c64227;color:#aa341e;background:white}

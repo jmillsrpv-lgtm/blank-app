@@ -1,4 +1,4 @@
-// Authenticated per-owner scheduling API: configure Google Calendar/Calendly, list bookings, sync, reschedule, cancel.
+// Authenticated per-owner scheduling API: configure Google Calendar/Calendly, discover resources, verify, list bookings, sync, renew channel, reschedule, cancel, disconnect.
 const db = require("../lib/store");
 const cstore = require("../lib/calendar-store");
 const sched = require("../lib/scheduling");
@@ -7,6 +7,7 @@ const { bearer, body, clean } = require("../lib/core");
 module.exports = async (req, res) => {
   if (require("../lib/preview")()) return res.status(403).json({ error: "preview_only" });
   res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("Referrer-Policy", "no-referrer");
   const fail = (code, error = "request_failed") => res.status(code).json({ ok: false, error });
 
   try {
@@ -21,7 +22,7 @@ module.exports = async (req, res) => {
       return res.status(200).json({
         ok: true,
         business: { name: biz.name, phone_number: biz.phone_number || null },
-        config: cstore.redactConfig(config),
+        config: cstore.redactConfig(config, bookings),
         bookings,
       });
     }
@@ -37,7 +38,18 @@ module.exports = async (req, res) => {
     if (action === "configure") {
       const result = await sched.configureBusiness(biz, data);
       if (!result.ok) return fail(result.status || 422, result.error);
-      return res.status(200).json({ ok: true, config: result.config });
+      return res.status(200).json(result);
+    }
+
+    if (action === "discover") {
+      const result = await sched.discoverBusinessResources(biz);
+      if (!result.ok) return res.status(result.httpStatus || 503).json(result);
+      return res.status(200).json(result);
+    }
+
+    if (action === "verify") {
+      const result = await sched.verifyBusinessConnection(biz);
+      return res.status(200).json(result);
     }
 
     if (action === "disconnect") {

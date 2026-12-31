@@ -58,9 +58,16 @@ Configure `schedule_appointment` as a `POST` custom function to `<NM_PUBLIC_URL>
 ## Required Environment Variables (Live Only — Never Preview)
 
 - `NM_CALENDAR_KEY`: random 32+ char server-only secret for AES-256-GCM encryption of per-business provider credentials.
-- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: Google OAuth app credentials for token refresh (Google Calendar businesses).
-- `CALENDLY_CLIENT_ID`, `CALENDLY_CLIENT_SECRET`: Calendly OAuth app credentials for token refresh (Calendly OAuth businesses).
-- Existing required pilot env vars: `BLOB_READ_WRITE_TOKEN`, `RETELL_API_KEY` (and `RETELL_WEBHOOK_SECRET` if distinct), `NM_PUBLIC_URL`, `NM_ADMIN_PASSWORD` (20+ chars).
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: Google OAuth Web Application credentials. Register exact redirect URI `<NM_PUBLIC_URL>/api/calendar-oauth?provider=google`. Least scopes requested: `calendar.calendarlist.readonly`, `calendar.events`, `calendar.freebusy` (never broad `.../auth/calendar`).
+- `CALENDLY_CLIENT_ID`, `CALENDLY_CLIENT_SECRET`: Calendly OAuth App credentials (PKCE `S256` mandatory). Register exact redirect URI `<NM_PUBLIC_URL>/api/calendar-oauth?provider=calendly`. Least scopes: `users:read`, `event_types:read`, `scheduled_events:read`, `scheduled_events:write`, `webhooks:write`.
+- Existing required pilot env vars: `BLOB_READ_WRITE_TOKEN`, `RETELL_API_KEY` (and `RETELL_WEBHOOK_SECRET` if distinct), `NM_PUBLIC_URL` (HTTPS origin, no trailing slash), `NM_ADMIN_PASSWORD` (20+ chars).
+
+## Owner Onboarding & Connection State Machine
+
+- `/inbox#k=<ownerKey>` renders the per-business onboarding panel (`Disconnected`, `Needs attention`, `Expired`, `Connected`).
+- Consent flow: `POST /api/calendar-oauth` (`action: "start"`) issues a 10-minute one-time state + PKCE (`S256`) + HttpOnly `SameSite=Lax; Secure` `nm_oauth_bind` cookie; `GET /api/calendar-oauth` verifies binding, atomically consumes state, exchanges code with `code_verifier`, encrypts tokens at rest, and redirects cleanly to `/inbox?oauth=authorized&provider=...` with zero tokens in URL or logs.
+- Verification gate: immediately after OAuth consent, `connection_state` is `needs_attention` and `booking_ready` is `false`. Live booking remains on callback fallback until the owner selects their calendar/event type (`action: "discover"`), sets valid IANA timezone + availability, and passes `action: "configure"` with `verify: true` (or `action: "verify"`).
+- Disconnect & recovery: `action: "disconnect"` revokes provider tokens best-effort, stops active Google watch channels, wipes encrypted tokens, and keeps historical appointment records for audit.
 
 ## Missing Codex Cloud Candidate Reconciliation Note
 

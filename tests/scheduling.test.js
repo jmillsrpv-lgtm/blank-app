@@ -214,11 +214,12 @@ test("Google Calendar per-business booking, tenant isolation, stale slots, idemp
   assert.equal(cfgRes.code, 200);
   assert.equal(cfgRes.data.ok, true);
 
-  // Owner GET never leaks raw tokens or channel secrets
+  // Owner GET never leaks raw tokens or channel secrets, and stays needs_attention until verified
   const getA = await invoke(calendarApi, { method: "GET", key: keyA });
   assert.equal(getA.code, 200);
   assert.equal(getA.data.config.provider, "google");
-  assert.equal(getA.data.config.connected, true);
+  assert.equal(getA.data.config.connection_state, "needs_attention");
+  assert.equal(getA.data.config.connected, false);
   const serializedA = JSON.stringify(getA.data);
   assert.doesNotMatch(serializedA, /google-refresh-secret-A|expired-access-token|chan-secret-token-A/);
 
@@ -333,6 +334,11 @@ test("Google Calendar per-business booking, tenant isolation, stale slots, idemp
 
     throw new Error("unexpected fetch: " + url);
   };
+
+  const verA = await invoke(calendarApi, { method: "POST", key: keyA, body: { action: "verify" } });
+  assert.equal(verA.code, 200);
+  assert.equal(verA.data.verified, true);
+  assert.equal(tokenRefreshes, 1);
 
   async function callRetell(payload, secret = "retell-test-secret", ts = Date.now()) {
     const raw = JSON.stringify(payload);
@@ -611,6 +617,10 @@ test("Calendly per-business booking, missing-detail fallback, uncertain outcome 
     throw new Error("unexpected calendly fetch: " + url);
   };
 
+  const verCal = await invoke(calendarApi, { method: "POST", key, body: { action: "verify" } });
+  assert.equal(verCal.code, 200);
+  assert.equal(verCal.data.verified, true);
+
   async function callRetell(args, callId = "call_salon_1") {
     const raw = JSON.stringify({
       name: "schedule_appointment",
@@ -810,6 +820,10 @@ test("Google 409 idempotent recovery, uncertain sync reconciliation, external re
     throw new Error("unexpected fetch: " + url);
   };
 
+  const verAuto = await invoke(calendarApi, { method: "POST", key, body: { action: "verify" } });
+  assert.equal(verAuto.code, 200);
+  assert.equal(verAuto.data.verified, true);
+
   async function retellCall(args, callId = "call_auto_1") {
     const raw = JSON.stringify({
       name: "schedule_appointment",
@@ -992,6 +1006,10 @@ test("Calendly sync reconciliation of uncertain booking, duplicate webhook dedup
     }
     throw new Error("unexpected calendly fetch: " + url);
   };
+
+  const verTutor = await invoke(calendarApi, { method: "POST", key, body: { action: "verify" } });
+  assert.equal(verTutor.code, 200);
+  assert.equal(verTutor.data.verified, true);
 
   async function retellCall(args, callId) {
     const raw = JSON.stringify({
@@ -1190,6 +1208,10 @@ test("Google official-doc acceptance: read-back on uncertain write, 409 mismatch
     throw new Error("unexpected fetch: " + url);
   };
 
+  const verElec = await invoke(calendarApi, { method: "POST", key, body: { action: "verify" } });
+  assert.equal(verElec.code, 200);
+  assert.equal(verElec.data.verified, true);
+
   async function callRetell(args, callId) {
     const raw = JSON.stringify({
       name: "schedule_appointment",
@@ -1381,6 +1403,11 @@ test("Calendly official-doc acceptance: exact raw-byte HMAC, per-subscription ke
     }
     throw new Error("unexpected fetch: " + url);
   };
+
+  const verVerde = await invoke(calendarApi, { method: "POST", key, body: { action: "verify" } });
+  assert.equal(verVerde.code, 200);
+  assert.equal(verVerde.data.verified, true);
+  calendlyCalls = 0;
 
   // 1. Calendly booking requires BOTH caller_email AND caller_timezone (never invents timezone!)
   const missingTzRaw = JSON.stringify({
