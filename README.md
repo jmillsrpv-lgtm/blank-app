@@ -8,10 +8,11 @@ On Node 22 or 24, run `npm ci`, `npm test` and `npm run build`. Tests include di
 
 ## Guided pilot
 
-- / shows fictional industry examples. /app and /inbox?demo show sample workflows.
+- / shows fictional industry examples across small-business trades and services. /app and /inbox?demo show sample owner workflows, and /hvac (see HVAC-DEMO.md) is one isolated HVAC rehearsal example.
 - /api/signup writes requests to private Vercel Blob with BLOB_READ_WRITE_TOKEN. Check /operator for requests. Set a random NM_ADMIN_PASSWORD of 20 or more characters, scoped per environment. A successful request means saved. Optional email needs RESEND_API_KEY, NM_EMAIL_FROM and PILOT_EMAIL.
 - Set NM_PUBLIC_URL to the HTTPS origin without a trailing slash. Configure a dedicated Retell agent and number, RETELL_API_KEY and, when different, RETELL_WEBHOOK_SECRET. Confirm consent and the greeting with the owner before connecting calls. Set the agent webhook to /api/pilot-hook for call_analyzed. Use /operator to verify the existing agent and number. It does not buy numbers. Confirm the owner address independently.
 - Save the private /inbox#k=… link once and deliver it securely only to the verified owner. To revoke access remove the corresponding private owners record. A missing link requires operator intervention. Private inboxes are separate from the advanced PostgreSQL dashboard.
+- Real per-business appointment booking and two-way synchronization for Google Calendar and Calendly live in `/api/calendar`, `/api/retell-schedule`, and `/api/calendar-webhook` (see SCHEDULING.md). They are disabled by default per business (`provider: "none"`), reject all preview traffic (`403 preview_only`), encrypt credentials at rest with `NM_CALENDAR_KEY`, and require controlled live verification before onboarding real callers.
 - Place an approved test call. Verify a single callback for the correct business, email delivery with a verified sender, handled and reopened state, and rejection by an unrelated inbox. Validate privacy, retention and consent before inviting real callers. Keep keys and customer data out of code and logs.
 
 ## Advanced owner features

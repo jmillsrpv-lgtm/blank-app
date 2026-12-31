@@ -3,5 +3,10 @@
 <main><div class="demo" hidden id="demo">Interactive sample. These calls are fictional and changes last only on this page.</div>
 <h1 id="business">Callback inbox</h1><p id="message" role="status">Opening inbox…</p>
 <nav id="filters" hidden aria-label="Filter calls"><button data-mode="open">To call</button><button data-mode="done">Handled</button><button data-mode="all">All calls</button><button id="refresh">Refresh</button></nav>
-<div id="list"></div><p id="error" role="alert"></p><button hidden id="more">Load older calls</button></main>
+<div id="list"></div><p id="error" role="alert"></p><button hidden id="more">Load older calls</button>
+<section id="calendar-panel" hidden aria-label="Calendar booking and sync">
+  <div class="row"><h2>Calendar booking &amp; sync</h2><button id="sync-cal" type="button">Sync calendar</button></div>
+  <p id="cal-status" class="meta"></p>
+  <div id="cal-bookings"></div>
+</section></main>
 <script src="/inbox.js"></script></body></html>

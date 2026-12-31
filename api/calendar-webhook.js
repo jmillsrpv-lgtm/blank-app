@@ -1,0 +1,33 @@
+// Signed external calendar webhook receiver for Google Calendar push channels and Calendly v2 webhooks.
+const { readRaw, clean } = require("../lib/core");
+const sched = require("../lib/scheduling");
+
+module.exports = async (req, res) => {
+  if (require("../lib/preview")()) return res.status(403).json({ error: "preview_only" });
+  res.setHeader("Cache-Control", "private, no-store");
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ ok: false, error: "method_not_allowed" });
+  }
+
+  const headers = req.headers || {};
+  const qProvider = clean(req.query?.provider, 20).toLowerCase();
+  const provider =
+    qProvider ||
+    (headers["x-goog-channel-id"] ? "google" : headers["calendly-webhook-signature"] ? "calendly" : "");
+
+  try {
+    if (provider === "google") {
+      const result = await sched.handleGoogleWebhook(headers);
+      return res.status(result.httpStatus || 200).json(result);
+    }
+    if (provider === "calendly") {
+      const raw = await readRaw(req);
+      const result = await sched.handleCalendlyWebhook(raw, headers);
+      return res.status(result.httpStatus || 200).json(result);
+    }
+    return res.status(400).json({ ok: false, error: "unknown_provider" });
+  } catch {
+    return res.status(503).json({ ok: false, error: "webhook_processing_error" });
+  }
+};
